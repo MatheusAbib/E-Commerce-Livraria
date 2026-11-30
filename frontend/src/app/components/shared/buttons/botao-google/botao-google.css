@@ -117,3 +117,41 @@
     font-size: 10px;
   }
 }
+
+
+.google-auth {
+  min-height: 40px;
+}
+
+.google-auth-container {
+  height: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+  opacity: 1;
+  transition: opacity .18s ease;
+}
+
+.google-auth-container-oculto {
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.google-auth-carregando {
+  height: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  line-height: 1;
+}
+
+.google-auth-carregando span {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-auth-container {
+    transition: none;
+  }
+}
