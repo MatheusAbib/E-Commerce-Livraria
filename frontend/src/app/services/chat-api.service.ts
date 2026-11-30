@@ -4,31 +4,31 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class ChatApiService {
   consultarMensagensPorUrl(url: string, opcoes?: RequestInit): Promise<Response> {
-    return fetch(url, opcoes);
+    return fetch(url.replace(/^\/api(?=\/)/, environment.apiUrl), opcoes);
   }
 
   marcarLidasClienteRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/cliente/${pedidoId}/ler`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/cliente/${pedidoId}/ler`, opcoes);
   }
 
   listarMensagensClienteRelativo(pedidoId: number, clienteId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/cliente/${pedidoId}?clienteId=${clienteId}`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/cliente/${pedidoId}?clienteId=${clienteId}`, opcoes);
   }
 
   enviarMensagemClienteRelativo(pedidoId: number, clienteId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/cliente?pedidoId=${pedidoId}&clienteId=${clienteId}`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/cliente?pedidoId=${pedidoId}&clienteId=${clienteId}`, opcoes);
   }
 
   consultarAtendimentoRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/admin/${pedidoId}/atendimento-ativo`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/admin/${pedidoId}/atendimento-ativo`, opcoes);
   }
 
   encerrarClienteRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/cliente/${pedidoId}/encerrar`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/cliente/${pedidoId}/encerrar`, opcoes);
   }
 
   reativarClienteRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/cliente/${pedidoId}/reativar`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/cliente/${pedidoId}/reativar`, opcoes);
   }
 
   totalNaoLidasAdmin(opcoes?: RequestInit): Promise<Response> {
@@ -56,11 +56,11 @@ export class ChatApiService {
   }
 
   listarMensagensAdminRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/admin/${pedidoId}`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/admin/${pedidoId}`, opcoes);
   }
 
   marcarLidasAdminRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/admin/${pedidoId}/ler`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/admin/${pedidoId}/ler`, opcoes);
   }
 
   enviarMensagemAdmin(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
@@ -76,6 +76,6 @@ export class ChatApiService {
   }
 
   contarNaoLidasAdminRelativo(pedidoId: number, opcoes?: RequestInit): Promise<Response> {
-    return fetch(`/api/chat/admin/${pedidoId}/nao-lidas`, opcoes);
+    return fetch(`${environment.apiUrl}/chat/admin/${pedidoId}/nao-lidas`, opcoes);
   }
 }

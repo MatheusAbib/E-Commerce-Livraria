@@ -5,7 +5,7 @@ import {
   HostListener,
   Input,
   OnChanges,
-  OnDestroy,
+
   Renderer2,
   SimpleChanges
 } from '@angular/core';
@@ -14,12 +14,10 @@ import {
   selector: 'img[appImagem]',
   standalone: true
 })
-export class ImagemDirective implements AfterViewInit, OnChanges, OnDestroy {
+export class ImagemDirective implements AfterViewInit, OnChanges {
   @Input() imagemAlternativa = '/images/livro.png';
   @Input() capaOriginal = '';
   @Input() larguraCapa = '400';
-
-  private observador?: MutationObserver;
   private origem = '';
   private usandoAlternativa = false;
   private versaoOtimizada = '';
@@ -47,15 +45,6 @@ export class ImagemDirective implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     this.atualizarEstado();
-
-    this.observador = new MutationObserver(() => {
-      this.atualizarEstado();
-    });
-
-    this.observador.observe(this.imagem, {
-      attributes: true,
-      attributeFilter: ['src', 'srcset']
-    });
   }
 
   private definirCapa(): void {
@@ -148,9 +137,5 @@ export class ImagemDirective implements AfterViewInit, OnChanges, OnDestroy {
     this.renderer.removeClass(this.imagem, 'imagem-carregando');
     this.renderer.removeClass(this.imagem, 'imagem-carregada');
     this.renderer.addClass(this.imagem, 'imagem-indisponivel');
-  }
-
-  ngOnDestroy(): void {
-    this.observador?.disconnect();
   }
 }

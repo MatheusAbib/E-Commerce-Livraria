@@ -11,6 +11,7 @@ import {
   NavigationEnd,
   NavigationCancel,
   NavigationError,
+  NavigationSkipped,
   Event as RouterEvent
 } from '@angular/router';
 import { HeaderComponent } from './components/header/header';
@@ -73,18 +74,10 @@ export class AppComponent implements OnInit, OnDestroy {
         if (
           event instanceof NavigationEnd ||
           event instanceof NavigationCancel ||
-          event instanceof NavigationError
+          event instanceof NavigationError ||
+          event instanceof NavigationSkipped
         ) {
-          const inicio = Date.now();
-
-          setTimeout(() => {
-            const decorrido = Date.now() - inicio;
-            const restante = Math.max(0, 900 - decorrido);
-
-            setTimeout(() => {
-              this.loading = false;
-            }, restante);
-          }, 0);
+          this.loading = false;
         }
       })
     );
@@ -152,6 +145,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.iniciarPolling();
         } else {
           this.isAdmin = false;
+          this.loading = false;
           this.pararPolling();
           this.limparMonitoramento();
         }

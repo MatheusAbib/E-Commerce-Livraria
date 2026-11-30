@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ChatApiService } from '../../services/chat-api.service';
 import { BotaoComponent } from '../shared/buttons/botao/botao';
-import { Component, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -15,7 +15,7 @@ import { AdminModalsComponent } from '../admin-modals/admin-modals';
   templateUrl: './admin-sidebar.html',
   styleUrls: ['./admin-sidebar.css']
 })
-export class AdminSidebarComponent implements OnInit {
+export class AdminSidebarComponent implements OnInit, OnDestroy {
   private readonly chatApiService = inject(ChatApiService);
 
   @Output() closeSidebar = new EventEmitter<void>();
@@ -24,6 +24,7 @@ export class AdminSidebarComponent implements OnInit {
   usuario: any = {};
   totalChatNaoLidas: number = 0;
   menuAberto: boolean = false;
+  private intervaloChats: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private router: Router,
@@ -33,9 +34,16 @@ export class AdminSidebarComponent implements OnInit {
   ngOnInit(): void {
     this.carregarUsuario();
     this.carregarTotalChatNaoLidas();
-    setInterval(() => {
+    this.intervaloChats = setInterval(() => {
       this.carregarTotalChatNaoLidas();
     }, 3000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.intervaloChats !== null) {
+      clearInterval(this.intervaloChats);
+      this.intervaloChats = null;
+    }
   }
 
   toggleMenu(): void {
@@ -47,6 +55,10 @@ export class AdminSidebarComponent implements OnInit {
   }
 
   async carregarTotalChatNaoLidas(): Promise<void> {
+    if (!this.authService.isAuthenticated() || !this.authService.isAdmin()) {
+      this.totalChatNaoLidas = 0;
+      return;
+    }
     try {
       const token = this.authService.getToken();
       const response = await this.chatApiService.totalNaoLidasAdmin({

@@ -261,7 +261,7 @@ abrirFotoAmpliada(caminho: string): void {
   confirmarLogout(): void {
     this.fecharLogout();
     this.authService.logout();
-    this.router.navigate(['/principal']);
+    window.location.replace('/principal');
   }
 
   abrirFormulario(livro?: any): void {

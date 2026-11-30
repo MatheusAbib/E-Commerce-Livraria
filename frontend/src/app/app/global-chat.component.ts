@@ -828,6 +828,15 @@ export class GlobalChatComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscriptions.add(
+      this.authService.loginStatus$.subscribe(logado => {
+        if (!logado) {
+          this.fecharChat();
+          this.ultimoStatusPorPedido.clear();
+          this.isAdmin = false;
+        }
+      })
+    );
+    this.subscriptions.add(
       this.chatService.abrirChat$.subscribe(({ pedidoId, pedido }) => {
         if (this.pedidoIdAtual !== pedidoId || !this.chatAberto) {
           this.fecharChat();
@@ -850,6 +859,7 @@ export class GlobalChatComponent implements OnInit, OnDestroy {
   }
 
   async abrirChat(pedidoId: number, pedido: any): Promise<void> {
+    if (!this.authService.isAuthenticated()) return;
     if (!pedido || !pedido.id) {
       try {
         const user = this.authService.getUser();
@@ -889,6 +899,8 @@ export class GlobalChatComponent implements OnInit, OnDestroy {
         return;
       }
     }
+
+    if (!this.authService.isAuthenticated()) return;
 
     this.pedidoIdAtual = pedidoId;
     this.pedidoChat = pedido;

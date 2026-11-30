@@ -152,20 +152,6 @@
         Enviar instruções
       </button>
 
-      <button
-        appBotao
-        [variante]="enviado ? 'primario' : 'secundario'"
-        aparencia="autenticacao"
-        tamanho="grande"
-        [icone]="criandoSenha ? 'pi pi-arrow-left' : 'pi pi-sign-in'"
-        larguraTotal
-        [desabilitado]="processando"
-        (click)="fechar()">
-
-        {{ criandoSenha ? 'Voltar ao perfil' : 'Voltar ao login' }}
-
-      </button>
-
     </div>
 
   </app-modal-rodape>

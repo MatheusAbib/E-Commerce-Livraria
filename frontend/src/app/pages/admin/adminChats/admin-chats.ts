@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { ChatApiService } from '../../../services/chat-api.service';
 import { inject } from '@angular/core';
 import { PedidoService } from '../../../services/pedido.service';
@@ -50,6 +51,23 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
 
   pedidoDetalhes: any = null;
 
+  private destruido = false;
+  private consultandoMensagens = false;
+  private subscriptions = new Subscription();
+
+  private podeConsultar(): boolean {
+    return !this.destruido &&
+      this.authService.isAuthenticated() &&
+      this.authService.isAdmin();
+  }
+
+  private pararConsultas(): void {
+    if (this.chatAdminInterval) {
+      clearInterval(this.chatAdminInterval);
+      this.chatAdminInterval = null;
+    }
+  }
+
   constructor(
     private messageService: MessageService,
     private authService: AuthService,
@@ -58,28 +76,39 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.subscriptions.add(
+      this.authService.loginStatus$.subscribe(logado => {
+        if (!logado) {
+          this.pararConsultas();
+        }
+      })
+    );
+
     this.carregarConversas();
 
-    this.route.queryParams.subscribe(params => {
-      const pedidoId = params['pedidoId'];
-      if (pedidoId) {
-        setTimeout(() => {
-          this.abrirChatAdminPorId(Number(pedidoId));
-        }, 1000);
-      }
-    });
+    this.subscriptions.add(
+      this.route.queryParams.subscribe(params => {
+        const pedidoId = params['pedidoId'];
+
+        if (pedidoId) {
+          setTimeout(() => {
+            if (this.podeConsultar()) {
+              this.abrirChatAdminPorId(Number(pedidoId));
+            }
+          }, 1000);
+        }
+      })
+    );
   }
 
   ngOnDestroy(): void {
-    if (this.chatAdminInterval) {
-      clearInterval(this.chatAdminInterval);
-      this.chatAdminInterval = null;
-    }
+    this.destruido = true;
+    this.pararConsultas();
+    this.subscriptions.unsubscribe();
   }
-
   async carregarConversas(): Promise<void> {
     this.loading = true;
-    this.cdr.detectChanges();
+    if (this.podeConsultar()) this.cdr.detectChanges();
     try {
       const token = this.authService.getToken();
       const response = await this.chatApiService.listarConversasAdmin({
@@ -88,7 +117,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         this.conversas = await response.json();
         this.conversasKeys = Object.keys(this.conversas).map(Number).sort((a, b) => b - a);
         this.totalAtivos = this.conversasKeys.filter(id => this.conversas[id].ativo !== false).length;
@@ -103,7 +132,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
       });
     } finally {
       this.loading = false;
-      this.cdr.detectChanges();
+      if (this.podeConsultar()) this.cdr.detectChanges();
     }
   }
 
@@ -134,7 +163,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
 
     this.conversasFiltradas = lista;
     this.filtrando = false;
-    this.cdr.detectChanges();
+    if (this.podeConsultar()) this.cdr.detectChanges();
   }
 
   async limparFiltro(): Promise<void> {
@@ -157,7 +186,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
 
     this.conversasFiltradas = lista;
     this.filtrando = false;
-    this.cdr.detectChanges();
+    if (this.podeConsultar()) this.cdr.detectChanges();
   }
 
   async reativarAtendimentoAdmin(): Promise<void> {
@@ -172,7 +201,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         this.chatAdminAtivo = true;
         if (this.conversas[this.chatAdminPedido.id]) {
           this.conversas[this.chatAdminPedido.id].ativo = true;
@@ -199,6 +228,8 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   }
 
   async abrirChatAdminPorId(pedidoId: number): Promise<void> {
+    if (!this.podeConsultar()) return;
+    this.pararConsultas();
     const pedidoInfo = this.conversas[pedidoId];
     if (!pedidoInfo) return;
 
@@ -212,11 +243,19 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
     await this.carregarMensagensChatAdmin(pedidoId);
     await this.verificarAtendimentoAdmin(pedidoId);
 
-    if (this.chatAdminInterval) {
-      clearInterval(this.chatAdminInterval);
-    }
+    if (!this.podeConsultar() || this.chatAdminPedido?.id !== pedidoId) return;
+
+    this.pararConsultas();
+
     this.chatAdminInterval = setInterval(() => {
-      this.carregarMensagensChatAdminSilenciosamente(pedidoId);
+      if (!this.podeConsultar()) {
+        this.pararConsultas();
+        return;
+      }
+
+      if (!this.consultandoMensagens) {
+        this.carregarMensagensChatAdminSilenciosamente(pedidoId);
+      }
     }, 2000);
   }
 
@@ -228,9 +267,9 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
           'Authorization': 'Bearer ' + token
         }
       });
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         this.pedidoDetalhes = await response.json();
-        this.cdr.detectChanges();
+        if (this.podeConsultar()) this.cdr.detectChanges();
       }
     } catch (error) {
       console.error('Erro ao carregar detalhes do pedido:', error);
@@ -274,10 +313,10 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         this.mensagensChatAdmin = await response.json();
         this.scrollChatAdminParaBaixo();
-        this.cdr.detectChanges();
+        if (this.podeConsultar()) this.cdr.detectChanges();
 
        await this.chatApiService.marcarLidasAdmin(pedidoId, {
           method: 'PUT',
@@ -296,6 +335,8 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   }
 
   async carregarMensagensChatAdminSilenciosamente(pedidoId: number): Promise<void> {
+    if (!this.podeConsultar() || this.consultandoMensagens) return;
+    this.consultandoMensagens = true;
     try {
       const token = this.authService.getToken();
       const response = await this.chatApiService.listarMensagensAdminRelativo(pedidoId, {
@@ -304,12 +345,12 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         const novasMensagens = await response.json();
         if (JSON.stringify(novasMensagens) !== JSON.stringify(this.mensagensChatAdmin)) {
           this.mensagensChatAdmin = novasMensagens;
           this.scrollChatAdminParaBaixo();
-          this.cdr.detectChanges();
+          if (this.podeConsultar()) this.cdr.detectChanges();
 
           await this.chatApiService.marcarLidasAdminRelativo(pedidoId, {
             method: 'PUT',
@@ -325,7 +366,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
       }
     } catch (error) {
       console.error('Erro ao carregar mensagens:', error);
-    }
+    } finally { this.consultandoMensagens = false; }
   }
 
   scrollChatAdminParaBaixo(): void {
@@ -350,7 +391,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         body: JSON.stringify({ mensagem: this.novaMensagemChatAdmin })
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         this.novaMensagemChatAdmin = '';
         await this.carregarMensagensChatAdmin(this.chatAdminPedido.id);
       } else {
@@ -375,7 +416,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         const data = await response.json();
         const novoAtivo = data.ativo;
 
@@ -394,7 +435,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
 
         this.chatAdminAtivo = novoAtivo;
-        this.cdr.detectChanges();
+        if (this.podeConsultar()) this.cdr.detectChanges();
       }
     } catch (error) {
       console.error('Erro ao verificar atendimento:', error);
@@ -413,7 +454,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
         }
       });
 
-      if (response.ok) {
+      if (response.ok && this.podeConsultar()) {
         this.chatAdminAtivo = false;
         if (this.conversas[this.chatAdminPedido.id]) {
           this.conversas[this.chatAdminPedido.id].ativo = false;
@@ -446,6 +487,6 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
       clearInterval(this.chatAdminInterval);
       this.chatAdminInterval = null;
     }
-    this.cdr.detectChanges();
+    if (this.podeConsultar()) this.cdr.detectChanges();
   }
 }
