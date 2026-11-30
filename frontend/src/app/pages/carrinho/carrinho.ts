@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../components/shared/images';
 import { EnderecoService } from '../../services/endereco.service';
 import { ClienteService } from '../../services/cliente.service';
 import { PedidoService } from '../../services/pedido.service';
@@ -38,7 +39,7 @@ import { AuthService } from '../../services/auth';
 
   standalone: true,
 
-  imports: [ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent, CarregamentoComponent, NotificacaoComponent, CampoMonetarioComponent, CampoQuantidadeComponent, CampoDirective, GrupoFormularioComponent, MascaraDirective, CampoSelecaoComponent, 
+  imports: [ImagemDirective, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent, CarregamentoComponent, NotificacaoComponent, CampoMonetarioComponent, CampoQuantidadeComponent, CampoDirective, GrupoFormularioComponent, MascaraDirective, CampoSelecaoComponent, 
 
     CommonModule,
 
@@ -64,6 +65,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
   private readonly enderecoService = inject(EnderecoService);
   private readonly clienteService = inject(ClienteService);
   private readonly pedidoService = inject(PedidoService);
+  private readonly messageServiceGlobal = inject(MessageService, { skipSelf: true });
 
   private readonly cupomService = inject(CupomService);
 
@@ -1408,7 +1410,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       }
 
-      this.messageService.add({severity:'success', summary:'Sucesso', detail:'Pedido realizado!'});
+      
 
       this.authService.adicionarNotificacao('Pedido', 'Pedido realizado com sucesso!', 'success');
 
@@ -1421,7 +1423,26 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
         this.carrinhoService.atualizarContador();
       }
       if (!this.destruido && this.authService.getUser()?.id === clienteCompra) {
-        void this.router.navigate(['/pedidos']);
+        const navegou = await this.router.navigate(['/pedidos']);
+        if (navegou && this.authService.getUser()?.id === clienteCompra) {
+          setTimeout(() => {
+            if (this.authService.getUser()?.id !== clienteCompra) return;
+            this.messageServiceGlobal.addAll([
+              {
+                severity: 'success',
+                summary: 'Pagamento realizado com sucesso',
+                detail: 'O pagamento da sua compra foi confirmado.',
+                life: 2000
+              },
+              {
+                severity: 'success',
+                summary: 'Pedido realizado com sucesso',
+                detail: `O pedido #${pedidoCriado.id} foi enviado para processamento.`,
+                life: 2000
+              }
+            ]);
+          }, 1000);
+        }
       }
 
     } catch (error: any) {

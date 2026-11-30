@@ -1,8 +1,8 @@
-﻿<app-modal-base
-  [visivel]="visible"
+<app-modal-base
+  [visivel]="visible && !vinculacaoNecessaria && !recuperacaoSenhaVisivel"
   largura="480px"
-  [fecharAoClicarFora]="!loading"
-  [fecharComEscape]="!loading"
+  [fecharAoClicarFora]="!loading && !loadingGoogle"
+  [fecharComEscape]="!loading && !loadingGoogle"
   (fechar)="fechar()">
 
   <app-modal-cabecalho
@@ -10,10 +10,33 @@
     subtitulo="Acesse sua conta para continuar"
     icone="pi pi-user"
     (fechar)="fechar()"
-    [desabilitarFechar]="loading">
+    [desabilitarFechar]="loading || loadingGoogle">
   </app-modal-cabecalho>
 
   <app-modal-corpo>
+    <div class="auth-google-topo">
+      <app-botao-google
+        *ngIf="visible && !vinculacaoNecessaria && !recuperacaoSenhaVisivel"
+        modo="signin_with"
+        [ativo]="visible"
+        [desabilitado]="loading || loadingGoogle"
+        (credencial)="fazerLoginGoogle($event)"
+        (erro)="tratarErroGoogle($event)">
+      </app-botao-google>
+
+      <div
+        class="auth-google-processando"
+        *ngIf="loadingGoogle"
+        role="status">
+        <i class="pi pi-spin pi-spinner"></i>
+        Autenticando com o Google...
+      </div>
+
+      <div class="auth-google-divider">
+        <span>Ou</span>
+      </div>
+    </div>
+
     <div class="login-modal-body">
       <div appGrupoCampo class="campo-autenticacao" rotulo="E-mail" campoId="login-modal-email">
         <input
@@ -26,7 +49,7 @@
           class="auth-input"
           [class.carregado]="dadosCarregados && email"
           [class.preencher]="dadosCarregados"
-          [disabled]="loading">
+          [disabled]="loading || loadingGoogle">
       </div>
 
       <div appGrupoCampo class="campo-autenticacao" rotulo="Senha" campoId="login-modal-senha">
@@ -38,7 +61,7 @@
           [(ngModel)]="senha"
           placeholder="Digite sua senha"
           (keyup.enter)="fazerLogin()"
-          [disabled]="loading">
+          [disabled]="loading || loadingGoogle">
         </app-campo-senha>
       </div>
 
@@ -47,12 +70,18 @@
           <input
             type="checkbox"
             [(ngModel)]="lembrarMe"
-            [disabled]="loading"
+            [disabled]="loading || loadingGoogle"
             class="controle-selecao-compartilhado">
           Lembrar-me
         </label>
 
-        <a class="forgot-password">Esqueceu a senha?</a>
+        <button
+          type="button"
+          class="forgot-password"
+          [disabled]="loading || loadingGoogle"
+          (click)="abrirRecuperacaoSenha()">
+          Esqueceu a senha?
+        </button>
       </div>
     </div>
   </app-modal-corpo>
@@ -68,10 +97,12 @@
         larguraTotal
         textoCarregando="Entrando..."
         [carregando]="loading"
-        [desabilitado]="!formValido()"
+        [desabilitado]="!formValido() || loadingGoogle"
         (click)="fazerLogin()">
         Entrar
       </button>
+
+      
 
       <div class="auth-register">
         <span>Não tem uma conta?</span>
@@ -80,7 +111,7 @@
           appBotao
           variante="link"
           aparencia="autenticacao"
-          [desabilitado]="loading"
+          [desabilitado]="loading || loadingGoogle"
           (click)="abrirCadastro()">
           Cadastre-se
         </button>
@@ -89,4 +120,18 @@
   </app-modal-rodape>
 </app-modal-base>
 
+<app-vinculacao-google
+  *ngIf="visible && vinculacaoNecessaria"
+  [processando]="loadingGoogle"
+  (cancelar)="cancelarVinculacao()"
+  (confirmar)="fazerLoginGoogle($event.credential, $event.senha)"
+  (erro)="tratarErroGoogle($event)">
+</app-vinculacao-google>
+
+<app-recuperacao-senha
+  *ngIf="visible && recuperacaoSenhaVisivel"
+  modo="recuperar"
+  [emailInicial]="email"
+  (cancelar)="fecharRecuperacaoSenha()">
+</app-recuperacao-senha>
 <app-notificacao></app-notificacao>

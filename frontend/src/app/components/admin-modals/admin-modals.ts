@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../shared/images';
 import { ClienteService } from '../../services/cliente.service';
 import { inject } from '@angular/core';
 import { ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent } from '../shared/modals';
@@ -24,7 +25,7 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-admin-modals',
   standalone: true,
-  imports: [NotificacaoComponent, MensagemValidacaoComponent, CampoSenhaComponent, ImagemPreviewComponent, CampoArquivoComponent, GrupoCampoComponent, GrupoFormularioComponent, CampoMonetarioComponent, CampoDirective, CommonModule, FormsModule, DropdownModule, BotaoComponent, GrupoAcoesComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent],
+  imports: [ImagemDirective, NotificacaoComponent, MensagemValidacaoComponent, CampoSenhaComponent, ImagemPreviewComponent, CampoArquivoComponent, GrupoCampoComponent, GrupoFormularioComponent, CampoMonetarioComponent, CampoDirective, CommonModule, FormsModule, DropdownModule, BotaoComponent, GrupoAcoesComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent],
   providers: [MessageService],
   templateUrl: './admin-modals.html',
   styleUrls: ['./admin-modals.css']

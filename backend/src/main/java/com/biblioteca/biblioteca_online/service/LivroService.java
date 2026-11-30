@@ -754,4 +754,36 @@ public class LivroService {
 
         logService.salvarLog(log);
     }
+
+    public record EstoqueCatalogo(
+            Long id,
+            Integer estoqueDisponivel,
+            Boolean ativo
+    ) {}
+
+    @Transactional(readOnly = true)
+    public List<EstoqueCatalogo> listarEstoqueCatalogo() {
+        List<Object[]> livros = livroRepository.buscarDadosEstoqueCatalogo();
+
+        Map<Long, Integer> reservas =
+                estoqueReservaService.obterReservasPorLivro(Instant.now());
+
+        return livros.stream()
+                .map(linha -> {
+                    Long id = ((Number) linha[0]).longValue();
+
+                    int estoqueFisico = linha[1] == null
+                            ? 0
+                            : Math.max(0, ((Number) linha[1]).intValue());
+
+                    int reservado = reservas.getOrDefault(id, 0);
+
+                    return new EstoqueCatalogo(
+                            id,
+                            Math.max(0, estoqueFisico - reservado),
+                            (Boolean) linha[2]
+                    );
+                })
+                .toList();
+    }
 }

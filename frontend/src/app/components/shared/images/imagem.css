@@ -1,0 +1,62 @@
+img.imagem-compartilhada.imagem-carregando {
+  background-color: #f1eee6;
+  background-image: url("./livro-carregando.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: min(65%, 88px) auto;
+  color: transparent;
+}
+
+img.imagem-compartilhada.imagem-carregada {
+  animation: imagem-revelar .28s ease-out;
+}
+
+img.imagem-compartilhada.imagem-indisponivel {
+  background-color: #f1eee6;
+  background-image: url("./livro-estatico.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: min(65%, 88px) auto;
+  color: transparent;
+}
+
+@keyframes imagem-revelar {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img.imagem-compartilhada.imagem-carregando {
+    background-image: url("./livro-estatico.svg");
+  }
+
+  img.imagem-compartilhada.imagem-carregada {
+    animation: none;
+  }
+}
+
+
+img.imagem-compartilhada.imagem-carregando {
+  animation: imagem-pulsar-cor 1.8s ease-in-out infinite;
+}
+
+@keyframes imagem-pulsar-cor {
+  0%, 100% {
+    filter: grayscale(1);
+  }
+
+  50% {
+    filter: grayscale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img.imagem-compartilhada.imagem-carregando {
+    animation: none;
+  }
+}

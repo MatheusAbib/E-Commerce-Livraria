@@ -28,5 +28,12 @@ export const routes: Routes = [
       { path: 'chats', loadComponent: () => import('./pages/admin/adminChats/admin-chats').then(m => m.AdminChatsComponent) }
     ]
   },
+  {
+    path: 'redefinir-senha',
+    title: 'Definir senha | Livraria Online',
+    loadComponent: () =>
+      import('./pages/redefinir-senha/redefinir-senha')
+        .then(m => m.RedefinirSenhaComponent)
+  },
   { path: '**', redirectTo: '/principal' }
 ];

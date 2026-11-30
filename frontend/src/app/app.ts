@@ -106,7 +106,7 @@ export class AppComponent implements OnInit, OnDestroy {
             severity: 'warn',
             summary: 'Sessão expirada',
             detail: 'Sua sessão expirou. Entre novamente para continuar.',
-            life: 5000
+            life: 2000
           });
         }, 0);
       })

@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../../components/shared/images';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BotaoComponent } from '../../../components/shared/buttons';
@@ -26,7 +27,7 @@ interface PontoAbertura {
 @Component({
   selector: 'app-principal-abertura',
   standalone: true,
-  imports: [CommonModule, BotaoComponent],
+  imports: [ImagemDirective, CommonModule, BotaoComponent],
   templateUrl: './abertura.html',
   styleUrls: ['./abertura.css']
 })

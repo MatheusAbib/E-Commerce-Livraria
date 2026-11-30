@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../../components/shared/images';
 import {
   Component,
   OnInit,
@@ -21,7 +22,7 @@ import { environment } from '../../../../environments/environment';
 @Component({
   selector: 'app-principal-autores',
   standalone: true,
-  imports: [CommonModule, BotaoIconeComponent],
+  imports: [ImagemDirective, CommonModule, BotaoIconeComponent],
   templateUrl: './autores.html',
   styleUrls: ['./autores.css']
 })

@@ -63,6 +63,11 @@ public class AvaliacaoController {
         return ResponseEntity.ok(avaliacoes);
     }
 
+    @GetMapping("/livro/resumos")
+    public ResponseEntity<Map<Long, AvaliacaoResumoDTO>> listarResumos() {
+        return ResponseEntity.ok(avaliacaoService.buscarResumosAgrupados());
+    }
+
     @GetMapping("/livro/{livroId}/resumo")
     public ResponseEntity<AvaliacaoResumoDTO> getResumoAvaliacoes(
         @PathVariable Long livroId) {

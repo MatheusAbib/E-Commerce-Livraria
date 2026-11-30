@@ -1,3 +1,5 @@
+import { obterIdentidadeGoogle } from '../../../services/google-credential';
+import { VinculacaoGoogleComponent } from '../../shared/modals/vinculacao-google/vinculacao-google';
 import { inject } from '@angular/core';
 import { ClienteService } from '../../../services/cliente.service';
 import { NotificacaoComponent } from '../../../components/shared/feedback';
@@ -13,6 +15,8 @@ import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../services/auth';
 
 import { firstValueFrom } from 'rxjs';
+import { Router } from '@angular/router';
+import { BotaoGoogleComponent } from '../../shared/buttons/botao-google/botao-google';
 
 @Component({
   selector: 'app-cadastro-modal',
@@ -27,6 +31,8 @@ import { firstValueFrom } from 'rxjs';
     CommonModule,
     FormsModule,
     BotaoComponent,
+    BotaoGoogleComponent,
+    VinculacaoGoogleComponent,
     ToastModule,
     ModalBaseComponent,
     ModalCabecalhoComponent,
@@ -39,6 +45,7 @@ import { firstValueFrom } from 'rxjs';
 })
 export class CadastroModalComponent {
   private readonly clienteService = inject(ClienteService);
+  private readonly router = inject(Router);
 
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
@@ -49,6 +56,9 @@ export class CadastroModalComponent {
   senha: string = '';
   confirmarSenha: string = '';
   loading: boolean = false;
+  loadingGoogle = false;
+  vinculacaoNecessaria = false;
+  private identidadeGoogleVinculacao: string | null = null;
   emailTocado: boolean = false;
 
   constructor(
@@ -61,7 +71,10 @@ export class CadastroModalComponent {
   }
 
   fechar(): void {
-    if (this.loading) return;
+    if (this.loading || this.loadingGoogle) return;
+
+    this.vinculacaoNecessaria = false;
+    this.identidadeGoogleVinculacao = null;
 
     this.visible = false;
     this.visibleChange.emit(false);
@@ -94,7 +107,7 @@ export class CadastroModalComponent {
 
   get nivelSenha(): number {
     return [
-      this.senha.length >= 6,
+      this.senha.length >= 8,
       this.temMaiuscula,
       this.temMinuscula,
       this.temNumero,
@@ -104,7 +117,7 @@ export class CadastroModalComponent {
 
   get requisitosSenha(): { rotulo: string; atendido: boolean }[] {
     return [
-      { rotulo: 'Mínimo de 6 caracteres', atendido: this.senha.length >= 6 },
+      { rotulo: 'Mínimo de 8 caracteres', atendido: this.senha.length >= 8 },
       { rotulo: '1 letra maiúscula', atendido: this.temMaiuscula },
       { rotulo: '1 letra minúscula', atendido: this.temMinuscula },
       { rotulo: '1 número', atendido: this.temNumero },
@@ -114,7 +127,7 @@ export class CadastroModalComponent {
   }
 
   senhaValida(): boolean {
-    return this.senha.length >= 6 &&
+    return this.senha.length >= 8 &&
       this.temMaiuscula &&
       this.temMinuscula &&
       this.temNumero &&
@@ -130,6 +143,7 @@ export class CadastroModalComponent {
   }
 
   async fazerCadastro(): Promise<void> {
+    if (this.loading || this.loadingGoogle) return;
     if (!this.nome.trim() || !this.email.trim() || !this.senha || !this.confirmarSenha) {
       this.messageService.add({
         severity: 'error',
@@ -258,7 +272,125 @@ export class CadastroModalComponent {
     }
   }
 
+  async fazerCadastroGoogle(credential: string, senhaVinculacao?: string): Promise<void> {
+    if (this.loading || this.loadingGoogle || !this.visible) {
+      return;
+    }
+
+    const identidadeGoogle = obterIdentidadeGoogle(credential);
+
+    if (
+      !identidadeGoogle ||
+      (
+        this.vinculacaoNecessaria &&
+        (
+          !this.identidadeGoogleVinculacao ||
+          identidadeGoogle !== this.identidadeGoogleVinculacao ||
+          !senhaVinculacao
+        )
+      )
+    ) {
+      this.loadingGoogle = true;
+
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Conta Google diferente',
+        detail: 'Selecione a mesma conta Google utilizada inicialmente.',
+        life: 2000
+      });
+
+      setTimeout(() => {
+        this.loadingGoogle = false;
+      }, 150);
+
+      return;
+    }
+
+    this.loadingGoogle = true;
+
+    try {
+      const response = await firstValueFrom(
+        this.authService.loginGoogle(credential, senhaVinculacao)
+      );
+
+      const novaConta = response.status === 'CADASTRADO';
+
+      if (novaConta) {
+        this.authService.adicionarNotificacao(
+          'Cadastro',
+          'Conta criada com sucesso!',
+          'success'
+        );
+      }
+
+      this.messageService.add({
+        severity: 'success',
+        summary: novaConta ? 'Conta criada' : 'Bem-vindo!',
+        detail: novaConta
+          ? 'Sua conta foi criada e você já está conectado.'
+          : 'Você entrou com sua conta Google.',
+        life: 2000
+      });
+
+      this.loadingGoogle = false;
+      this.fechar();
+
+      if (response.user.perfil === 'ADMIN') {
+        await this.router.navigate(['/admin/dashboard']);
+      } else {
+        await this.router.navigate(['/principal']);
+      }
+
+    } catch (error: any) {
+      const status = error.error?.status;
+
+      if (status === 'VINCULACAO_NECESSARIA' || status === 'SENHA_INVALIDA') {
+        this.vinculacaoNecessaria = true;
+        this.identidadeGoogleVinculacao = identidadeGoogle;
+
+        this.messageService.add({
+          severity: status === 'SENHA_INVALIDA' ? 'error' : 'info',
+          summary: status === 'SENHA_INVALIDA' ? 'Senha incorreta' : 'Conta existente',
+          detail: status === 'SENHA_INVALIDA' ? 'Confira sua senha e tente novamente.' : 'Já existe uma conta com este e-mail.',
+          life: 2000
+        });
+
+        return;
+      }
+
+      this.messageService.add({
+        severity: status === 'LIMITE_EXCEDIDO'
+          ? 'warn'
+          : 'error',
+        summary: 'Autenticação Google',
+        detail: error.error?.message ||
+          'Não foi possível autenticar com o Google.',
+        life: 2000
+      });
+
+    } finally {
+      this.loadingGoogle = false;
+    }
+  }
+
+  cancelarVinculacao(): void {
+    if (this.loadingGoogle) return;
+
+    this.vinculacaoNecessaria = false;
+    this.identidadeGoogleVinculacao = null;
+  }
+
+  tratarErroGoogle(mensagem: string): void {
+    this.messageService.add({
+      severity: 'warn',
+      summary: 'Autenticação Google',
+      detail: mensagem,
+      life: 2000
+    });
+  }
+
   abrirLogin(): void {
+    if (this.loading || this.loadingGoogle) return;
     this.fechar();
     this.loginClick.emit();
   }

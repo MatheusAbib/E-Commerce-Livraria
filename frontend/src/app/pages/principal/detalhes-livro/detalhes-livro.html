@@ -22,9 +22,9 @@
                  (mouseenter)="ativarZoom()"
                  (mouseleave)="desativarZoom()"
                  (mousemove)="moverZoom($event)">
-              <img
+              <img loading="eager" fetchpriority="high" decoding="async" appImagem
                 #imagemLivro
-                [src]="selectedLivro.imagemUrl ? '/uploads/' + selectedLivro.imagemUrl : '/images/livro.png'"
+                larguraCapa="800" [capaOriginal]="selectedLivro.imagemUrl ? '/uploads/' + selectedLivro.imagemUrl : '/images/livro.png'"
                 [alt]="selectedLivro.titulo"
               />
             </div>

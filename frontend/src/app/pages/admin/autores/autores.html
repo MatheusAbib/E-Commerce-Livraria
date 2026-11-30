@@ -178,7 +178,7 @@
                   <div class="autor-identidade">
                     <div class="autor-fotografia">
                       <span>{{ iniciais(autor.nome) }}</span>
-                      <img *ngIf="autor.temImagem"
+                      <img appImagem *ngIf="autor.temImagem"
                         [src]="urlImagem(autor)"
                         [alt]="autor.nome"
                         loading="lazy"
@@ -294,7 +294,7 @@
       <div class="autor-detalhes-abertura">
         <div class="autor-retrato">
           <span>{{ iniciais(autor.nome) }}</span>
-          <img *ngIf="autor.temImagem"
+          <img appImagem *ngIf="autor.temImagem"
             [src]="urlImagem(autor)"
             [alt]="autor.nome"
             (error)="corrigirImagem($event)">

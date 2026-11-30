@@ -11,6 +11,10 @@ export class LivroService {
     return fetch(`${environment.apiUrl}/livros`, opcoes);
   }
 
+  listarEstoqueCatalogo(opcoes?: RequestInit): Promise<Response> {
+    return fetch(`${environment.apiUrl}/livros/estoque-catalogo`, opcoes);
+  }
+
   listarMaisVendidos(opcoes?: RequestInit): Promise<Response> {
     return fetch(`${environment.apiUrl}/livros/mais-vendidos`, opcoes);
   }

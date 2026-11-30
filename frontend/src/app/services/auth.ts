@@ -1,9 +1,10 @@
+import { desabilitarSelecaoGoogle } from './google-credential';
 import { ClienteService } from './cliente.service';
 import { NotificacaoService } from './notificacao.service';
 import type { Notificacao } from '../models/notificacao.model';
 export type { Notificacao } from '../models/notificacao.model';
-import type { User, LoginResponse } from '../models/usuario.model';
-export type { User, LoginResponse } from '../models/usuario.model';
+import type { User, LoginResponse, GoogleLoginResponse, GoogleNonceResponse } from '../models/usuario.model';
+export type { User, LoginResponse, GoogleLoginResponse, GoogleNonceResponse, GoogleAuthError } from '../models/usuario.model';
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -72,22 +73,115 @@ login(email: string, senha: string): Observable<LoginResponse> {
     `${this.apiUrl}/clientes/login`,
     { email, senha }
   ).pipe(
-    tap(response => {
-      const userWithoutPassword: User = { ...response.user };
-
-      delete (userWithoutPassword as any).senha;
-
-      response.user = userWithoutPassword;
-
-      this.storeAuthData(response.token, response.user);
-      this.agendarExpiracaoSessao(response.token);
-      this.usuarioSubject.next(response.user);
-      this.loginStatusSubject.next(true);
-
-      this.notificacoesServidor = [];
-      this.carregarNotificacoesLocais(response.user.id);
-    })
+    tap(response => this.processarAutenticacao(response))
   );
+}
+
+solicitarRecuperacaoSenha(
+  email: string
+): Observable<{ message: string }> {
+  return this.http.post<{ message: string }>(
+    `${this.apiUrl}/clientes/recuperacao-senha/solicitar`,
+    { email: email.trim() }
+  );
+}
+
+validarTokenRecuperacao(
+  token: string
+): Observable<{ valido: boolean; message: string }> {
+  return this.http.post<{ valido: boolean; message: string }>(
+    `${this.apiUrl}/clientes/recuperacao-senha/validar`,
+    { token }
+  );
+}
+
+redefinirSenha(
+  token: string,
+  senha: string,
+  confirmacaoSenha: string
+): Observable<{ message: string }> {
+  return this.http.post<{ message: string }>(
+    `${this.apiUrl}/clientes/recuperacao-senha/redefinir`,
+    { token, senha, confirmacaoSenha }
+  );
+}
+
+gerarNonceGoogle(): Observable<GoogleNonceResponse> {
+  return this.http.post<GoogleNonceResponse>(
+    `${this.apiUrl}/clientes/google/nonce`,
+    {}
+  );
+}
+
+loginGoogle(
+  credential: string,
+  senha?: string
+): Observable<GoogleLoginResponse> {
+  const body = senha === undefined
+    ? { credential }
+    : { credential, senha };
+
+  return this.http.post<GoogleLoginResponse>(
+    `${this.apiUrl}/clientes/google/login`,
+    body
+  ).pipe(
+    tap(response => this.processarAutenticacao(response))
+  );
+}
+
+vincularGooglePeloPerfil(
+  credential: string,
+  senha: string
+): Observable<{
+  status: string;
+  message: string;
+  googleVinculado: boolean;
+  possuiSenha: boolean;
+}> {
+  return this.http.post<{
+    status: string;
+    message: string;
+    googleVinculado: boolean;
+    possuiSenha: boolean;
+  }>(
+    `${this.apiUrl}/clientes/google/vincular`,
+    { credential, senha }
+  );
+}
+
+desvincularGooglePeloPerfil(
+  senha: string
+): Observable<{
+  status: string;
+  message: string;
+  googleVinculado: boolean;
+  possuiSenha: boolean;
+}> {
+  return this.http.post<{
+    status: string;
+    message: string;
+    googleVinculado: boolean;
+    possuiSenha: boolean;
+  }>(
+    `${this.apiUrl}/clientes/google/desvincular`,
+    { senha }
+  );
+}
+
+private processarAutenticacao(response: LoginResponse): void {
+  const userWithoutPassword: User = { ...response.user };
+
+  delete (userWithoutPassword as any).senha;
+
+  response.user = userWithoutPassword;
+
+  this.storeAuthData(response.token, response.user);
+  this.agendarExpiracaoSessao(response.token);
+  this.usuarioSubject.next(response.user);
+  this.loginStatusSubject.next(true);
+
+  this.notificacoesServidor = [];
+  this.carregarNotificacoesLocais(response.user.id);
 }
 
 validarCPF(cpf: string | null | undefined): boolean {
@@ -222,6 +316,7 @@ validarTelefone(telefone: string | null | undefined, tipo?: string): boolean {
 }
 
   logout(): void {
+    desabilitarSelecaoGoogle();
     this.cancelarTemporizadorSessao();
     this.favoritosCountSubject.next(0);
     this.cuponsCountSubject.next(0);
@@ -391,6 +486,44 @@ validarTelefone(telefone: string | null | undefined, tipo?: string): boolean {
 
   atualizarUsuario(usuario: any): void {
     const usuarioAnterior = this.getUser();
+
+    if (usuario?.id && this.getToken()) {
+      const usuarioAtualizado = { ...usuario };
+
+      delete usuarioAtualizado.senha;
+      delete usuarioAtualizado.googleSub;
+      delete usuarioAtualizado.cartoes;
+
+      localStorage.setItem(
+        this.userKey,
+        JSON.stringify(usuarioAtualizado)
+      );
+
+      localStorage.setItem(
+        'clienteLogado',
+        JSON.stringify(usuarioAtualizado)
+      );
+
+      try {
+        const dadosLembrados = JSON.parse(
+          localStorage.getItem('login_remember') || 'null'
+        );
+
+        if (
+          dadosLembrados?.email &&
+          usuarioAnterior?.email &&
+          dadosLembrados.email.toLowerCase() ===
+            usuarioAnterior.email.toLowerCase()
+        ) {
+          localStorage.setItem(
+            'login_remember',
+            JSON.stringify({ email: usuarioAtualizado.email })
+          );
+        }
+      } catch {
+        localStorage.removeItem('login_remember');
+      }
+    }
 
     this.usuarioSubject.next(usuario);
 

@@ -36,8 +36,8 @@
             [class.card-problema]="!livro.ativo || estoqueDisponivel(livro) <= 0"
             (click)="verDetalhes(livro.id)">
 
-            <img
-              [src]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : 'https://via.placeholder.com/60x80?text=Sem+Imagem'"
+            <img loading="lazy" fetchpriority="auto" decoding="async" appImagem
+              larguraCapa="160" [capaOriginal]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
               [alt]="livro.titulo">
 
             <div class="favorito-info">

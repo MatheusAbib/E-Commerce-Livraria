@@ -1048,3 +1048,19 @@ app-campo-monetario {
     grid-column: auto;
   }
 }
+
+.cartao-valor-container {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  box-shadow: none;
+}
+
+.cartao-valor-container app-campo-monetario {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}

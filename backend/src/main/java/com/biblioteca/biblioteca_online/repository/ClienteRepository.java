@@ -19,6 +19,8 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
 
     Cliente findByEmail(String email);
 
+    Optional<Cliente> findByGoogleSub(String googleSub);
+
     Cliente findByCpf(String cpf);
 
     Optional<Cliente> findByEmailIgnoreCase(String email);

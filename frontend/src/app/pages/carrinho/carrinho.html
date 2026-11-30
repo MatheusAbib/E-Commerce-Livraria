@@ -83,7 +83,7 @@
 
                 <div class="produto-info">
 
-                  <img [src]="item.produto?.imagemUrl ? '/uploads/' + item.produto.imagemUrl : '/images/livro.png'" (click)="verDetalhes(item.produto)">
+                  <img loading="lazy" fetchpriority="auto" decoding="async" appImagem larguraCapa="160" [capaOriginal]="item.produto?.imagemUrl ? '/uploads/' + item.produto.imagemUrl : '/images/livro.png'" (click)="verDetalhes(item.produto)">
 
                   <div>
 
@@ -268,7 +268,7 @@
 
             <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-plus" (click)="abrirModalCartao()">Novo</button>
 
-            <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-credit-card" (click)="toggleSelectCartao()" *ngIf="cartoes.length > 0">Adicionar Existente</button>
+            <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-credit-card" (click)="toggleSelectCartao()" *ngIf="cartoes.length > 0">Meus Cartões</button>
 
           </div>
 
@@ -312,20 +312,17 @@
           </div>
 
           <div class="cartao-valor-container">
-
-            <span>R$</span>
-
-            <app-campo-monetario
-                    aparencia="compacto"
-                    rotulo="Valor do pagamento neste cartão"
-                    [exibirSimbolo]="false"
-                    [maximo]="9999999999.99"
-                    [ngModel]="cartao.valor"
-                    [invalido]="cartao.valorErro"
-                    (ngModelChange)="atualizarValorCartao(cartao, $event)" [somenteLeitura]="cartoesSelecionados.length === 1" class="auth-input cartao-valor" [class.cartao-valor-invalido]="cartao.valorErro">
-                  </app-campo-monetario>
-
-          </div>
+  <app-campo-monetario
+    aparencia="compacto"
+    rotulo="Valor do pagamento neste cartão"
+    [exibirSimbolo]="true"
+    [maximo]="9999999999.99"
+    [ngModel]="cartao.valor"
+    [invalido]="cartao.valorErro"
+    [somenteLeitura]="cartoesSelecionados.length === 1"
+    (ngModelChange)="atualizarValorCartao(cartao, $event)">
+  </app-campo-monetario>
+</div>
 
           <button appBotaoIcone class="acao-carrinho-remover" variante="perigo" icone="pi pi-trash" rotulo="Remover cartão" (click)="removerCartaoPagamento(i)"></button>
 
@@ -411,7 +408,7 @@
 
             <div class="confirmacao-produto-info">
 
-              <img [src]="item.produto?.imagemUrl ? '/uploads/' + item.produto.imagemUrl : '/images/livro.png'" [alt]="item.produto.titulo">
+              <img loading="lazy" fetchpriority="auto" decoding="async" appImagem larguraCapa="160" [capaOriginal]="item.produto?.imagemUrl ? '/uploads/' + item.produto.imagemUrl : '/images/livro.png'" [alt]="item.produto.titulo">
 
               <div>
 

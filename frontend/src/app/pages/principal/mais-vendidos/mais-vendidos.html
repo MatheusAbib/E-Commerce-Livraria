@@ -58,10 +58,9 @@
           <div class="mais-vendidos-geometria" aria-hidden="true"></div>
 
           <div class="mais-vendidos-imagem">
-            <img
-              [src]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
-              [alt]="'Capa do livro ' + livro.titulo"
-              loading="lazy">
+            <img loading="lazy" fetchpriority="auto" decoding="async" appImagem
+              larguraCapa="400" [capaOriginal]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
+              [alt]="'Capa do livro ' + livro.titulo">
           </div>
 
           <div class="mais-vendidos-vendas">

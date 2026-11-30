@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../../components/shared/images';
 import { TemplateRef } from '@angular/core';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -7,7 +8,7 @@ import { CarregamentoComponent } from '../../../components/shared/feedback';
 @Component({
   selector: 'app-principal-mais-vendidos',
   standalone: true,
-  imports: [CommonModule, CarregamentoComponent],
+  imports: [ImagemDirective, CommonModule, CarregamentoComponent],
   templateUrl: './mais-vendidos.html',
   styleUrls: ['./mais-vendidos.css']
 })

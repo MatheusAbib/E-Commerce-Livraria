@@ -1,0 +1,173 @@
+<app-modal-base
+  [visivel]="true"
+  largura="460px"
+  [fecharAoClicarFora]="!processando"
+  [fecharComEscape]="!processando"
+  [bloqueado]="processando"
+  (fechar)="fechar()">
+
+  <app-modal-cabecalho
+    [titulo]="titulo"
+    [subtitulo]="subtitulo"
+    [icone]="enviado ? 'pi pi-check-circle' : 'pi pi-key'"
+    [desabilitarFechar]="processando"
+    (fechar)="fechar()">
+  </app-modal-cabecalho>
+
+  <app-modal-corpo>
+
+    <div class="recuperacao-conteudo" *ngIf="!enviado">
+
+      <div class="recuperacao-aviso">
+        <i class="pi pi-envelope" aria-hidden="true"></i>
+
+        <div>
+          <strong>
+            {{ criandoSenha
+              ? 'Crie uma senha de acesso'
+              : 'Esqueceu sua senha?' }}
+          </strong>
+
+          <p>
+            {{ criandoSenha
+              ? 'Enviaremos as instruções para criar sua senha ao e-mail cadastrado na sua conta.'
+              : 'Informe seu e-mail cadastrado para receber as instruções de redefinição de senha.' }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        appGrupoCampo
+        class="campo-autenticacao"
+        rotulo="E-mail"
+        campoId="recuperacao-senha-email"
+        obrigatorio>
+
+        <input
+          appCampo
+          aparencia="autenticacao"
+          id="recuperacao-senha-email"
+          type="email"
+          autocomplete="email"
+          maxlength="255"
+          placeholder="seu@email.com"
+          [(ngModel)]="email"
+          [disabled]="processando || criandoSenha"
+          [invalido]="emailTocado && !emailValido"
+          (blur)="emailTocado = true"
+          (keyup.enter)="solicitar()">
+
+        <span
+          class="recuperacao-erro"
+          *ngIf="emailTocado && !emailValido">
+          Informe um endereço de e-mail válido.
+        </span>
+
+      </div>
+
+      <div class="recuperacao-seguranca">
+        <i class="pi pi-shield" aria-hidden="true"></i>
+
+        <span>
+          O link terá validade de 30 minutos e poderá ser utilizado apenas uma vez.
+        </span>
+      </div>
+
+      <div
+        *ngIf="criandoSenha"
+        class="recuperacao-seguranca">
+
+        <i class="pi pi-link" aria-hidden="true"></i>
+
+        <span>
+          Sua conta continuará vinculada ao Google.
+        </span>
+      </div>
+
+      <div
+        *ngIf="mensagemErro"
+        class="recuperacao-erro-bloco"
+        role="alert">
+
+        <i class="pi pi-exclamation-circle"></i>
+        <span>{{ mensagemErro }}</span>
+      </div>
+
+    </div>
+
+    <div
+      class="recuperacao-confirmacao"
+      *ngIf="enviado"
+      role="status">
+
+      <div class="recuperacao-confirmacao-icone">
+        <i class="pi pi-envelope"></i>
+      </div>
+
+      <h3>Confira seu e-mail</h3>
+
+      <p>
+        Se o endereço informado estiver associado a uma conta ativa,
+        você receberá as instruções para definir sua senha.
+      </p>
+
+      <div class="recuperacao-email">
+        <i class="pi pi-at"></i>
+        <span>{{ email }}</span>
+      </div>
+
+      <div class="recuperacao-aviso">
+        <i class="pi pi-info-circle"></i>
+
+        <div>
+          <strong>Não encontrou o e-mail?</strong>
+
+          <p>
+            Verifique também a pasta de spam ou lixo eletrônico.
+            O envio pode levar alguns instantes.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </app-modal-corpo>
+
+  <app-modal-rodape>
+
+    <div class="recuperacao-acoes">
+
+      <button
+        *ngIf="!enviado"
+        appBotao
+        variante="primario"
+        aparencia="autenticacao"
+        tamanho="grande"
+        icone="pi pi-envelope"
+        larguraTotal
+        textoCarregando="Enviando..."
+        [carregando]="processando"
+        [desabilitado]="!emailValido || processando"
+        (click)="solicitar()">
+        Enviar instruções
+      </button>
+
+      <button
+        appBotao
+        [variante]="enviado ? 'primario' : 'secundario'"
+        aparencia="autenticacao"
+        tamanho="grande"
+        [icone]="criandoSenha ? 'pi pi-arrow-left' : 'pi pi-sign-in'"
+        larguraTotal
+        [desabilitado]="processando"
+        (click)="fechar()">
+
+        {{ criandoSenha ? 'Voltar ao perfil' : 'Voltar ao login' }}
+
+      </button>
+
+    </div>
+
+  </app-modal-rodape>
+
+</app-modal-base>

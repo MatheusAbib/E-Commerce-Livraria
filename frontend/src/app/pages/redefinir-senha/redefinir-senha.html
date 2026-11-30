@@ -1,0 +1,319 @@
+<main class="redefinicao-pagina">
+
+  <section class="redefinicao-painel">
+
+    <aside class="redefinicao-lateral">
+
+      <div class="redefinicao-lateral-conteudo">
+
+        <div class="redefinicao-escudo">
+          <i class="pi pi-shield"></i>
+        </div>
+
+        <span class="redefinicao-rotulo">
+          Segurança da conta
+        </span>
+
+        <h2>Proteja seu acesso.</h2>
+
+        <p>
+          Defina uma senha segura para continuar acessando
+          sua conta, seus pedidos e seus livros favoritos.
+        </p>
+
+        <div class="redefinicao-beneficios">
+
+          <div>
+            <i class="pi pi-clock"></i>
+            <span>Link válido por 30 minutos</span>
+          </div>
+
+          <div>
+            <i class="pi pi-lock"></i>
+            <span>Utilização única do link</span>
+          </div>
+
+          <div>
+            <i class="pi pi-user"></i>
+            <span>Seus dados permanecem preservados</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="redefinicao-lateral-rodape">
+        <i class="pi pi-lock"></i>
+        Ambiente seguro
+      </div>
+
+    </aside>
+
+    <div class="redefinicao-conteudo" [ngSwitch]="estado">
+
+      <div
+        *ngSwitchCase="'validando'"
+        class="redefinicao-estado"
+        role="status">
+
+        <div class="redefinicao-estado-icone">
+          <i class="pi pi-spin pi-spinner"></i>
+        </div>
+
+        <h1>Validando seu link</h1>
+
+        <p>Aguarde enquanto verificamos sua solicitação.</p>
+
+      </div>
+
+      <ng-container *ngSwitchCase="'formulario'">
+
+        <div class="redefinicao-cabecalho">
+
+          <div class="redefinicao-estado-icone">
+            <i class="pi pi-key"></i>
+          </div>
+
+          <span class="redefinicao-rotulo">
+            Métodos de acesso
+          </span>
+
+          <h1>Defina sua senha</h1>
+
+          <p>
+            Informe sua nova senha e confirme para continuar.
+          </p>
+
+        </div>
+
+        <form
+          class="redefinicao-formulario"
+          (ngSubmit)="salvarSenha()">
+
+          <div
+            appGrupoCampo
+            rotulo="Nova senha"
+            campoId="redefinicao-nova-senha"
+            obrigatorio>
+
+            <app-campo-senha
+              campoId="redefinicao-nova-senha"
+              rotulo="Nova senha"
+              aparencia="autenticacao"
+              autocomplete="new-password"
+              placeholder="Digite sua nova senha"
+              [(ngModel)]="senha"
+              name="senha"
+              [disabled]="processando">
+            </app-campo-senha>
+
+          </div>
+
+          <div class="redefinicao-requisitos">
+
+            <strong>Requisitos da senha</strong>
+
+            <div
+              *ngFor="let requisito of requisitos"
+              class="redefinicao-requisito"
+              [class.valido]="requisito.valido">
+
+              <i
+                [class]="requisito.valido
+                  ? 'pi pi-check-circle'
+                  : 'pi pi-circle'">
+              </i>
+
+              <span>{{ requisito.texto }}</span>
+
+            </div>
+
+            <span
+              *ngIf="!tamanhoValido"
+              class="redefinicao-erro-texto">
+              A senha ultrapassa o tamanho máximo permitido.
+            </span>
+
+          </div>
+
+          <div
+            appGrupoCampo
+            rotulo="Confirmar senha"
+            campoId="redefinicao-confirmacao"
+            obrigatorio>
+
+            <app-campo-senha
+              campoId="redefinicao-confirmacao"
+              rotulo="Confirmar senha"
+              aparencia="autenticacao"
+              autocomplete="new-password"
+              placeholder="Repita sua nova senha"
+              [(ngModel)]="confirmacaoSenha"
+              name="confirmacaoSenha"
+              [disabled]="processando">
+            </app-campo-senha>
+
+            <span
+              *ngIf="confirmacaoSenha && !senhasIguais"
+              class="redefinicao-erro-texto">
+              As senhas não coincidem.
+            </span>
+
+          </div>
+
+          <div
+            *ngIf="mensagemErro"
+            class="redefinicao-erro"
+            role="alert">
+
+            <i class="pi pi-exclamation-circle"></i>
+            <span>{{ mensagemErro }}</span>
+
+          </div>
+
+          <div class="redefinicao-aviso">
+            <i class="pi pi-info-circle"></i>
+            <span>
+              Após definir sua senha, será necessário entrar novamente na conta.
+            </span>
+          </div>
+
+          <button
+            tipo="submit"
+            appBotao
+            variante="primario"
+            aparencia="autenticacao"
+            tamanho="grande"
+            icone="pi pi-check"
+            larguraTotal
+            textoCarregando="Salvando..."
+            [carregando]="processando"
+            [desabilitado]="!formularioValido || processando">
+            Salvar senha
+          </button>
+
+          <button
+            type="button"
+            appBotao
+            variante="secundario"
+            aparencia="autenticacao"
+            tamanho="grande"
+            icone="pi pi-arrow-left"
+            larguraTotal
+            [desabilitado]="processando"
+            (click)="voltar()">
+            Cancelar
+          </button>
+
+        </form>
+
+      </ng-container>
+
+      <div
+        *ngSwitchCase="'invalido'"
+        class="redefinicao-estado">
+
+        <div class="redefinicao-estado-icone alerta">
+          <i class="pi pi-clock"></i>
+        </div>
+
+        <h1>Link indisponível</h1>
+
+        <p>
+          Este link é inválido, expirou ou já foi utilizado.
+          Solicite um novo link de recuperação pelo login.
+        </p>
+
+        <button
+          appBotao
+          variante="primario"
+          aparencia="autenticacao"
+          tamanho="grande"
+          icone="pi pi-arrow-left"
+          larguraTotal
+          (click)="voltar()">
+          Voltar à Livraria
+        </button>
+
+      </div>
+
+      <div
+        *ngSwitchCase="'erro'"
+        class="redefinicao-estado">
+
+        <div class="redefinicao-estado-icone alerta">
+          <i class="pi pi-exclamation-circle"></i>
+        </div>
+
+        <h1>Não foi possível continuar</h1>
+
+        <p>{{ mensagemErro }}</p>
+
+        <button
+          appBotao
+          variante="primario"
+          aparencia="autenticacao"
+          tamanho="grande"
+          icone="pi pi-refresh"
+          larguraTotal
+          (click)="validarToken()">
+          Tentar novamente
+        </button>
+
+        <button
+          appBotao
+          variante="secundario"
+          aparencia="autenticacao"
+          tamanho="grande"
+          larguraTotal
+          (click)="voltar()">
+          Voltar à Livraria
+        </button>
+
+      </div>
+
+      <div
+        *ngSwitchCase="'sucesso'"
+        class="redefinicao-estado"
+        role="status">
+
+        <div class="redefinicao-estado-icone sucesso">
+          <i class="pi pi-check-circle"></i>
+        </div>
+
+        <span class="redefinicao-rotulo">
+          Solicitação concluída
+        </span>
+
+        <h1>Senha definida!</h1>
+
+        <p>
+          Sua senha foi definida com sucesso.
+          Você já pode acessar sua conta utilizando a nova senha.
+        </p>
+
+        <div class="redefinicao-aviso">
+          <i class="pi pi-shield"></i>
+          <span>
+            As sessões anteriores foram encerradas por segurança.
+          </span>
+        </div>
+
+        <button
+          appBotao
+          variante="primario"
+          aparencia="autenticacao"
+          tamanho="grande"
+          icone="pi pi-sign-in"
+          larguraTotal
+          (click)="abrirLogin()">
+          Faça o login
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>

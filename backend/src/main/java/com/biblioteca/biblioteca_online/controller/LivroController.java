@@ -3,6 +3,7 @@ package com.biblioteca.biblioteca_online.controller;
 import com.biblioteca.biblioteca_online.model.Livro;
 import com.biblioteca.biblioteca_online.service.LivroService;
 import com.biblioteca.biblioteca_online.service.FileStorageService;
+import com.biblioteca.biblioteca_online.service.OtimizacaoImagemService;
 import com.biblioteca.biblioteca_online.service.MaisVendidosService;
 
 import org.slf4j.Logger;
@@ -39,6 +40,9 @@ public class LivroController {
 
     @Autowired
     private FileStorageService fileStorageService;
+
+    @Autowired
+    private OtimizacaoImagemService otimizacaoImagemService;
 
     public LivroController(
             LivroService livroService,
@@ -109,7 +113,7 @@ public class LivroController {
 
         try {
             if (imagem != null && !imagem.isEmpty()) {
-                nomeArquivo = fileStorageService.storeFile(imagem);
+                nomeArquivo = armazenarCapa(imagem);
                 livro.setImagemUrl(nomeArquivo);
             }
 
@@ -171,7 +175,7 @@ public class LivroController {
 
         try {
             if (imagem != null && !imagem.isEmpty()) {
-                novaImagem = fileStorageService.storeFile(imagem);
+                novaImagem = armazenarCapa(imagem);
             }
 
             livroAtualizado = livroService.atualizarComImagem(
@@ -228,7 +232,7 @@ public class LivroController {
         Livro livroAtualizado;
 
         try {
-            novaImagem = fileStorageService.storeFile(imagem);
+            novaImagem = armazenarCapa(imagem);
 
             livroAtualizado = livroService.atualizarImagem(
                     id,
@@ -295,6 +299,22 @@ public class LivroController {
             default -> coluna;
         };
     }
+    private String armazenarCapa(MultipartFile imagem) {
+        String nomeArquivo = fileStorageService.storeFile(imagem);
+
+        try {
+            otimizacaoImagemService.otimizar(nomeArquivo);
+        } catch (Exception | LinkageError e) {
+            logger.warn(
+                    "Não foi possível otimizar a capa {}.",
+                    nomeArquivo,
+                    e
+            );
+        }
+
+        return nomeArquivo;
+    }
+
     private void excluirImagemComSeguranca(String imagemUrl) {
         if (imagemUrl == null || imagemUrl.isBlank()) {
             return;
@@ -302,6 +322,7 @@ public class LivroController {
 
         try {
             fileStorageService.deleteFile(imagemUrl);
+            otimizacaoImagemService.excluirVersoes(imagemUrl);
         } catch (Exception e) {
             logger.warn(
                     "Não foi possível excluir a imagem {}.",
@@ -343,6 +364,25 @@ public class LivroController {
         return ResponseEntity.noContent().build();
     }
 
+    public record EstoqueCatalogoDTO(
+        Long id,
+        Integer estoqueDisponivel,
+        Boolean ativo
+    ) {}
+
+    @GetMapping("/estoque-catalogo")
+    public ResponseEntity<List<EstoqueCatalogoDTO>> listarEstoqueCatalogo() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(livroService.listarEstoqueCatalogo().stream()
+                        .map(livro -> new EstoqueCatalogoDTO(
+                                livro.id(),
+                                livro.estoqueDisponivel(),
+                                livro.ativo()
+                        ))
+                        .toList());
+    }
+
     @GetMapping("/ativos")
     public ResponseEntity<List<Livro>> listarAtivos() {
         return ResponseEntity.ok()
@@ -356,61 +396,37 @@ public class LivroController {
 
     @GetMapping("/mais-vendidos")
     public ResponseEntity<List<Livro>> listarMaisVendidos() {
-        List<Long> idsMaisVendidos =
-                maisVendidosService.buscarIdsMaisVendidos();
+        Map<Long, Long> quantidadesVendidas =
+                maisVendidosService.buscarQuantidadesVendidas();
 
-        List<Livro> livrosDisponiveis = livroService
-                .listarAtivos()
+        List<Livro> resultado = livroService.listarAtivos()
                 .stream()
                 .filter(livro ->
                         livro.getEstoqueDisponivel() != null
                                 && livro.getEstoqueDisponivel() > 0
                 )
+                .sorted(
+                        Comparator.<Livro>comparingLong(livro ->
+                                quantidadesVendidas.getOrDefault(
+                                        livro.getId(), 0L
+                                )
+                        )
+                        .reversed()
+                        .thenComparing(Livro::getId)
+                )
+                .limit(5)
                 .toList();
 
-        Map<Long, Livro> livrosPorId = livrosDisponiveis
-                .stream()
-                .collect(Collectors.toMap(
-                        Livro::getId,
-                        Function.identity(),
-                        (primeiro, segundo) -> primeiro
-                ));
-
-        List<Livro> resultado = new ArrayList<>();
-        Set<Long> idsSelecionados = new HashSet<>();
-
-        for (Long id : idsMaisVendidos) {
-            Livro livro = livrosPorId.get(id);
-
-            if (livro != null && idsSelecionados.add(id)) {
-                resultado.add(livro);
-            }
-
-            if (resultado.size() == 5) {
-                break;
-            }
-        }
-
-        if (resultado.size() < 5) {
-            livrosDisponiveis.stream()
-                    .filter(livro ->
-                            !idsSelecionados.contains(livro.getId())
-                    )
-                    .sorted(
-                            Comparator.comparing(Livro::getId)
-                    )
-                    .limit(5 - resultado.size())
-                    .forEach(livro -> {
-                        resultado.add(livro);
-                        idsSelecionados.add(livro.getId());
-                    });
-        }
+        resultado.forEach(livro ->
+                preencherQuantidadeVendida(
+                        livro,
+                        quantidadesVendidas
+                )
+        );
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(
-                        preencherQuantidadesVendidas(resultado)
-                );
+                .body(resultado);
     }
 
     @GetMapping("/{id}")

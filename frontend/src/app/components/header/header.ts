@@ -64,6 +64,12 @@ import { Menu } from 'primeng/menu';
   styleUrls: ['./header.css']
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+
+  @HostListener('window:livraria-abrir-login')
+  abrirLoginRecuperacao(): void {
+    this.displayCadastro = false;
+    this.displayLogin = true;
+  }
   private readonly headerRouter = injectHeader(HeaderRouter);
 
   headerPaginaInicial(): boolean {

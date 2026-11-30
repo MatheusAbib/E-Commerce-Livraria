@@ -1,3 +1,7 @@
+import { RecuperacaoSenhaComponent } from '../../shared/modals/recuperacao-senha/recuperacao-senha';
+import { ForcaSenhaComponent } from '../../shared/forms/forca-senha/forca-senha';
+import { firstValueFrom } from 'rxjs';
+import { VinculacaoGoogleComponent } from '../../shared/modals/vinculacao-google/vinculacao-google';
 import { EnderecoService } from '../../../services/endereco.service';
 import { CepService } from '../../../services/cep.service';
 import { inject } from '@angular/core';
@@ -27,7 +31,8 @@ import { AuthService } from '../../../services/auth';
 @Component({
   selector: 'app-perfil-modal',
   standalone: true,
-  imports: [ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent, NotificacaoComponent, EstadoVazioComponent, CarregamentoComponent, CampoSenhaComponent, MensagemValidacaoComponent, CampoSelecaoComponent, MascaraDirective, GrupoFormularioComponent, CampoDirective, CommonModule, FormsModule, BotaoComponent, BotaoIconeComponent, GrupoAcoesComponent, DialogModule, ToastModule],
+  imports: [ForcaSenhaComponent, VinculacaoGoogleComponent,
+    RecuperacaoSenhaComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent, NotificacaoComponent, EstadoVazioComponent, CarregamentoComponent, CampoSenhaComponent, MensagemValidacaoComponent, CampoSelecaoComponent, MascaraDirective, GrupoFormularioComponent, CampoDirective, CommonModule, FormsModule, BotaoComponent, BotaoIconeComponent, GrupoAcoesComponent, DialogModule, ToastModule],
   providers: [MessageService],
   templateUrl: './perfil-modal.html',
   styleUrls: ['./perfil-modal.css']
@@ -92,6 +97,11 @@ export class PerfilModalComponent implements OnInit {
   displayEditarCartao: boolean = false;
   displayEditarPerfil: boolean = false;
   displayAlterarSenha: boolean = false;
+  displayVincularGoogle = false;
+  displayDesvincularGoogle = false;
+  carregandoDesvinculacaoGoogle = false;
+  senhaDesvinculacaoGoogle = '';
+  carregandoVinculacaoGoogle = false;
   displayConfirmarExclusao: boolean = false;
   cpfTocado: boolean = false;
   cpfErro: string = '';
@@ -110,6 +120,7 @@ export class PerfilModalComponent implements OnInit {
   enderecoEditando: any = {};
   cartaoEditando: any = {};
   itemParaExcluir: { tipo: string, id: number } | null = null;
+  senhaAtual: string = '';
   novaSenha: string = '';
   confirmarSenha: string = '';
   carregandoEditarPerfil: boolean = false;
@@ -136,9 +147,195 @@ export class PerfilModalComponent implements OnInit {
     }
   }
   fechar(): void {
+    if (this.carregandoSalvarSenha) return;
+
+    this.fecharAlteracaoSenha();
+    if (
+      this.carregandoVinculacaoGoogle ||
+      this.carregandoDesvinculacaoGoogle
+    ) return;
+
+    this.displayDesvincularGoogle = false;
+    this.senhaDesvinculacaoGoogle = '';
+
+    this.displayVincularGoogle = false;
     this.visible = false;
     this.visibleChange.emit(false);
   }
+  abrirDesvinculacaoGoogle(): void {
+    if (
+      !this.usuario ||
+      this.usuario.googleVinculado !== true ||
+      this.usuario.possuiSenha !== true ||
+      this.carregandoDesvinculacaoGoogle
+    ) {
+      return;
+    }
+
+    this.senhaDesvinculacaoGoogle = '';
+    this.displayDesvincularGoogle = true;
+  }
+
+  fecharDesvinculacaoGoogle(): void {
+    if (this.carregandoDesvinculacaoGoogle) return;
+
+    this.senhaDesvinculacaoGoogle = '';
+    this.displayDesvincularGoogle = false;
+  }
+
+  async confirmarDesvinculacaoGoogle(): Promise<void> {
+    if (
+      !this.displayDesvincularGoogle ||
+      this.carregandoDesvinculacaoGoogle ||
+      !this.senhaDesvinculacaoGoogle.trim() ||
+      this.usuario?.googleVinculado !== true ||
+      this.usuario?.possuiSenha !== true
+    ) {
+      return;
+    }
+
+    this.carregandoDesvinculacaoGoogle = true;
+
+    const senha = this.senhaDesvinculacaoGoogle;
+    this.senhaDesvinculacaoGoogle = '';
+
+    try {
+      const resposta = await firstValueFrom(
+        this.authService.desvincularGooglePeloPerfil(senha)
+      );
+
+      this.usuario = {
+        ...this.usuario,
+        googleVinculado: resposta.googleVinculado,
+        possuiSenha: resposta.possuiSenha
+      };
+
+      this.displayDesvincularGoogle = false;
+
+      this.authService.atualizarUsuario(this.usuario);
+
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Conta desvinculada',
+        detail: 'Sua conta Google foi desvinculada com sucesso.',
+        life: 2000
+      });
+
+      await this.carregarDadosPerfil();
+    } catch (error: any) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Erro na desvinculação',
+        detail: error?.error?.message ||
+          'Não foi possível desvincular sua conta Google.',
+        life: 2000
+      });
+    } finally {
+      this.senhaDesvinculacaoGoogle = '';
+      this.carregandoDesvinculacaoGoogle = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  displayCriarSenha = false;
+
+  abrirCriarSenha(): void {
+    if (
+      !this.usuario ||
+      this.usuario.googleVinculado !== true ||
+      this.usuario.possuiSenha !== false ||
+      !this.usuario.email
+    ) {
+      return;
+    }
+
+    this.displayCriarSenha = true;
+  }
+
+  fecharCriarSenha(): void {
+    this.displayCriarSenha = false;
+  }
+
+  abrirVinculacaoGoogle(): void {
+    if (
+      !this.usuario ||
+      this.usuario.googleVinculado !== false ||
+      this.usuario.possuiSenha !== true ||
+      this.carregandoVinculacaoGoogle
+    ) {
+      return;
+    }
+
+    this.displayVincularGoogle = true;
+  }
+
+  fecharVinculacaoGoogle(): void {
+    if (this.carregandoVinculacaoGoogle) return;
+
+    this.displayVincularGoogle = false;
+  }
+
+  async confirmarVinculacaoGoogle(
+    dados: { credential: string; senha: string }
+  ): Promise<void> {
+    if (
+      this.carregandoVinculacaoGoogle ||
+      !this.displayVincularGoogle
+    ) {
+      return;
+    }
+
+    this.carregandoVinculacaoGoogle = true;
+
+    try {
+      const resposta = await firstValueFrom(
+        this.authService.vincularGooglePeloPerfil(
+          dados.credential,
+          dados.senha
+        )
+      );
+
+      this.usuario = {
+        ...this.usuario,
+        googleVinculado: resposta.googleVinculado,
+        possuiSenha: resposta.possuiSenha
+      };
+
+      this.displayVincularGoogle = false;
+
+      this.authService.atualizarUsuario(this.usuario);
+
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Conta vinculada',
+        detail: 'Sua conta Google foi vinculada com sucesso.',
+        life: 2000
+      });
+
+      await this.carregarDadosPerfil();
+    } catch (error: any) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Erro na vinculação',
+        detail: error?.error?.message ||
+          'Não foi possível vincular sua conta Google.',
+        life: 2000
+      });
+    } finally {
+      this.carregandoVinculacaoGoogle = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  tratarErroVinculacaoGoogle(mensagem: string): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Autenticação Google',
+      detail: mensagem,
+      life: 2000
+    });
+  }
+
   async carregarDadosPerfil(): Promise<void> {
     if (!this.visible) return;
     const user = JSON.parse(localStorage.getItem('clienteLogado') || 'null');
@@ -163,7 +360,6 @@ export class PerfilModalComponent implements OnInit {
         this.perfilEnderecos = dados.enderecos || [];
         this.perfilCartoes = dados.cartoes || [];
         if (this.usuario) {
-          localStorage.setItem('clienteLogado', JSON.stringify(this.usuario));
           this.authService.atualizarUsuario(this.usuario);
         }
         this.cdr.detectChanges();
@@ -196,7 +392,7 @@ export class PerfilModalComponent implements OnInit {
         return;
       }
       const token = this.authService.getToken();
-      const usuarioAntigo = { ...this.usuario };
+      const usuarioAntigo = { ...(this.authService.getUser() || this.usuario) };
       const dadosParaEnviar = { ...this.usuario };
       delete dadosParaEnviar.senha;
       const response = await this.clienteService.atualizar(this.usuario.id, {
@@ -208,6 +404,15 @@ export class PerfilModalComponent implements OnInit {
         body: JSON.stringify(dadosParaEnviar)
       });
       if (response.ok) {
+        const usuarioAtualizado = await response.json();
+
+        this.usuario = {
+          ...this.usuario,
+          ...usuarioAtualizado
+        };
+
+        this.authService.atualizarUsuario(this.usuario);
+
         const camposAlterados = [];
         if (usuarioAntigo.nome !== this.usuario.nome) camposAlterados.push('Nome');
         if (usuarioAntigo.email !== this.usuario.email) camposAlterados.push('E-mail');
@@ -228,8 +433,6 @@ export class PerfilModalComponent implements OnInit {
         }
         this.displayEditarPerfil = false;
         await this.carregarDadosPerfil();
-        localStorage.setItem('clienteLogado', JSON.stringify(this.usuario));
-        this.authService.atualizarUsuario(this.usuario);
         setTimeout(() => {
           const user = JSON.parse(localStorage.getItem('clienteLogado') || 'null');
           const header = document.querySelector('app-header') as any;
@@ -285,61 +488,180 @@ get mensagemPendenciasPerfil(): string {
   return `Cadastre ${campos} para realizar suas compras.`;
 }
 
-  alterarSenha(): void {
+  get requisitosNovaSenha() {
+    const senha = this.novaSenha;
+
+    return [
+      {
+        rotulo: 'Mínimo de 8 caracteres',
+        atendido: senha.length >= 8
+      },
+      {
+        rotulo: 'Uma letra maiúscula',
+        atendido: /[A-Z]/.test(senha)
+      },
+      {
+        rotulo: 'Uma letra minúscula',
+        atendido: /[a-z]/.test(senha)
+      },
+      {
+        rotulo: 'Um número',
+        atendido: /[0-9]/.test(senha)
+      },
+      {
+        rotulo: 'Um caractere especial',
+        atendido: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(senha)
+      }
+    ];
+  }
+
+  get nivelNovaSenha(): number {
+    return this.requisitosNovaSenha.filter(
+      requisito => requisito.atendido
+    ).length;
+  }
+
+  get novaSenhaDentroDoLimite(): boolean {
+    return new TextEncoder().encode(this.novaSenha).length <= 72;
+  }
+
+  get podeAlterarSenha(): boolean {
+    return (
+      this.usuario?.possuiSenha === true &&
+      !!this.senhaAtual.trim() &&
+      new TextEncoder().encode(this.senhaAtual).length <= 72 &&
+      this.nivelNovaSenha === 5 &&
+      this.novaSenhaDentroDoLimite &&
+      this.novaSenha !== this.senhaAtual &&
+      this.novaSenha === this.confirmarSenha &&
+      !this.carregandoSalvarSenha
+    );
+  }
+
+  private limparCamposSenha(): void {
+    this.senhaAtual = '';
     this.novaSenha = '';
     this.confirmarSenha = '';
+  }
+
+  alterarSenha(): void {
+    if (
+      this.usuario?.possuiSenha !== true ||
+      this.carregandoSalvarSenha
+    ) {
+      return;
+    }
+
+    this.limparCamposSenha();
     this.displayAlterarSenha = true;
   }
-  async salvarSenha(): Promise<void> {
+
+  fecharAlteracaoSenha(): void {
     if (this.carregandoSalvarSenha) return;
-    this.carregandoSalvarSenha = true;
-    try {
-      if (!this.novaSenha || !this.confirmarSenha) {
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Preencha todos os campos'});
-        this.carregandoSalvarSenha = false;
-        return;
-      }
-      if (this.novaSenha !== this.confirmarSenha) {
-        this.messageService.add({severity:'error', summary:'Erro', detail:'As senhas nÃ£o conferem'});
-        this.carregandoSalvarSenha = false;
-        return;
-      }
-      const token = this.authService.getToken();
-      const response = await this.clienteService.alterarSenha(this.usuario.id, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-        body: JSON.stringify({ senha: this.novaSenha, confirmacaoSenha: this.confirmarSenha })
+
+    this.displayAlterarSenha = false;
+    this.limparCamposSenha();
+  }
+
+  async salvarSenha(): Promise<void> {
+    if (!this.podeAlterarSenha || !this.displayAlterarSenha) {
+      return;
+    }
+
+    const token = this.authService.getToken();
+
+    if (!token) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Sessão indisponível',
+        detail: 'Entre novamente para alterar sua senha.',
+        life: 2000
       });
-      if (response.ok) {
-        this.messageService.add({severity:'success', summary:'Sucesso', detail:'Senha alterada!'});
-        this.authService.adicionarNotificacao('Senha Alterada', 'Sua senha foi alterada com sucesso!', 'success');
-        this.displayAlterarSenha = false;
-        this.novaSenha = '';
-        this.confirmarSenha = '';
-        this.atualizarSenhaSalva(this.novaSenha);
-      } else {
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao alterar senha'});
+
+      return;
+    }
+
+    this.carregandoSalvarSenha = true;
+
+    const dados = {
+      senhaAtual: this.senhaAtual,
+      senha: this.novaSenha,
+      confirmacaoSenha: this.confirmarSenha
+    };
+
+    this.senhaAtual = '';
+
+    try {
+      const response = await this.clienteService.alterarSenha(
+        this.usuario.id,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify(dados)
+        }
+      );
+
+      if (!response.ok) {
+        const conteudo = await response.text();
+
+        let mensagem = 'Não foi possível alterar sua senha.';
+
+        try {
+          const erro = JSON.parse(conteudo);
+          mensagem = erro?.message || mensagem;
+        } catch {
+          if (response.status === 400 && conteudo) {
+            mensagem = conteudo;
+          }
+        }
+
+        if (response.status === 401) {
+          mensagem = 'Sua sessão expirou. Entre novamente.';
+        }
+
+        if (response.status === 429) {
+          mensagem = 'Muitas tentativas. Aguarde antes de tentar novamente.';
+        }
+
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erro ao alterar senha',
+          detail: mensagem,
+          life: 2000
+        });
+
+        return;
       }
-    } catch (error) {
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao conectar ao servidor'});
+
+      this.displayAlterarSenha = false;
+      this.limparCamposSenha();
+
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Senha alterada',
+        detail: 'Sua senha foi alterada com sucesso.',
+        life: 2000
+      });
+
+      this.authService.adicionarNotificacao(
+        'Senha alterada',
+        'Sua senha foi alterada com sucesso!',
+        'success'
+      );
+
+    } catch {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Erro de conexão',
+        detail: 'Não foi possível conectar ao servidor.',
+        life: 2000
+      });
     } finally {
       this.carregandoSalvarSenha = false;
-    }
-  }
-  private atualizarSenhaSalva(novaSenha: string): void {
-    const REMEMBER_KEY = 'login_remember';
-    const dados = localStorage.getItem(REMEMBER_KEY);
-    if (dados) {
-      try {
-        const parsed = JSON.parse(dados);
-        parsed.senha = novaSenha;
-        localStorage.setItem(REMEMBER_KEY, JSON.stringify(parsed));
-      } catch (e) {
-        console.error('Erro ao atualizar senha salva:', e);
-      }
+      this.cdr.detectChanges();
     }
   }
   getTelefonePlaceholder(): string {

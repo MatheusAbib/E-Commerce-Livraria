@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../../components/shared/images';
 import { TemplateRef } from '@angular/core';
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -36,7 +37,7 @@ type AtalhoCatalogo = 'favoritos' | 'carrinho' | 'cupons' | 'perfil';
 @Component({
   selector: 'app-principal-catalogo',
   standalone: true,
-  imports: [
+  imports: [ImagemDirective, 
     CommonModule,
     FormsModule,
     PaginatorModule,

@@ -37,7 +37,7 @@
         </div>
         <div class="pedido-produtos">
           <div *ngFor="let item of pedido.itens" class="produto-item">
-            <img [src]="item.livro?.imagemUrl ? '/uploads/' + item.livro.imagemUrl : 'https://via.placeholder.com/60x80?text=Sem+Imagem'"
+            <img loading="lazy" fetchpriority="auto" decoding="async" appImagem larguraCapa="160" [capaOriginal]="item.livro?.imagemUrl ? '/uploads/' + item.livro.imagemUrl : '/images/livro.png'"
               class="produto-imagem"
               [alt]="item.livro?.titulo">
             <div class="produto-info">
@@ -640,8 +640,8 @@
     <div class="pedido-modal-conteudo">
       <div *ngFor="let avaliacao of avaliacoes; let i = index" class="avaliacao-item">
         <div class="avaliacao-produto">
-          <img
-            [src]="avaliacao.imagemUrl ? '/uploads/' + avaliacao.imagemUrl : 'https://via.placeholder.com/40x50?text=Sem+Imagem'"
+          <img loading="lazy" fetchpriority="auto" decoding="async" appImagem
+            larguraCapa="160" [capaOriginal]="avaliacao.imagemUrl ? '/uploads/' + avaliacao.imagemUrl : '/images/livro.png'"
             class="avaliacao-imagem"
             [alt]="avaliacao.titulo">
           <div class="avaliacao-info">

@@ -26,7 +26,13 @@ export class AuthInterceptor implements HttpInterceptor {
         destino.pathname.startsWith(caminhoApi + '/')
       );
 
-    const login = destino.pathname.endsWith('/clientes/login');
+    const login =
+      destino.pathname === caminhoApi + '/clientes/login' ||
+      destino.pathname === caminhoApi + '/clientes/google/login' ||
+      destino.pathname === caminhoApi + '/clientes/google/nonce' ||
+      destino.pathname === caminhoApi + '/clientes/recuperacao-senha/solicitar' ||
+      destino.pathname === caminhoApi + '/clientes/recuperacao-senha/validar' ||
+      destino.pathname === caminhoApi + '/clientes/recuperacao-senha/redefinir';
 
     if (!pertenceApi || login) {
       return next.handle(req);

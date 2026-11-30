@@ -157,11 +157,10 @@
         <div class="descoberta-resultados-grid" *ngIf="recomendacoes.length > 0">
           <button type="button" class="descoberta-livro" *ngFor="let livro of resultadosVisiveis" (click)="abrirLivro(livro)">
             <div class="descoberta-livro-palco">
-              <img
-                [src]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
+              <img loading="lazy" fetchpriority="auto" decoding="async" appImagem
+                larguraCapa="400" [capaOriginal]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
                 [alt]="livro.titulo"
-                loading="lazy"
-                (error)="corrigirImagem($event)">
+                >
             </div>
 
             <div class="descoberta-livro-info">

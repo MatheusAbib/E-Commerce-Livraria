@@ -101,11 +101,10 @@
             [style.--livro-atraso]="(i * 65) + 'ms'">
 
             <div class="abertura-livro-capa">
-              <img
-                [src]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
+              <img loading="eager" [attr.fetchpriority]="i >= 9 ? 'high' : 'auto'" decoding="async" appImagem
+                larguraCapa="400" [capaOriginal]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
                 [alt]="livro.titulo"
-                [attr.loading]="i < 5 ? 'eager' : 'lazy'"
-                (error)="corrigirImagem($event)">
+                >
             </div>
 
             <div class="abertura-livro-legenda" aria-hidden="true">

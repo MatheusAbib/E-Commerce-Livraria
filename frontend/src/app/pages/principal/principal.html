@@ -38,19 +38,31 @@
   </app-principal-exploracao>
 
 
-<app-principal-mais-vendidos [cabecalhoSecao]="cabecalhoSecao"
+@defer (on viewport; prefetch on idle) {
+    <app-principal-mais-vendidos [cabecalhoSecao]="cabecalhoSecao"
     [maisVendidos]="maisVendidos"
     [carregandoMaisVendidos]="carregandoMaisVendidos"
     (livroSelecionado)="verDetalhes($event)">
   </app-principal-mais-vendidos>
+  } @placeholder {
+    <div aria-hidden="true" style="min-height: 480px;"></div>
+  }
 
 
-  <app-principal-descoberta-literaria [cabecalhoSecao]="cabecalhoSecao"
+  @defer (on viewport; prefetch on idle) {
+    <app-principal-descoberta-literaria [cabecalhoSecao]="cabecalhoSecao"
     [livros]="livros"
     (livroSelecionado)="verDetalhes($event)">
   </app-principal-descoberta-literaria>
+  } @placeholder {
+    <div aria-hidden="true" style="min-height: 480px;"></div>
+  }
 
-  <app-principal-autores [cabecalhoSecao]="cabecalhoSecao"></app-principal-autores>
+  @defer (on viewport; prefetch on idle) {
+    <app-principal-autores [cabecalhoSecao]="cabecalhoSecao"></app-principal-autores>
+  } @placeholder {
+    <div aria-hidden="true" style="min-height: 480px;"></div>
+  }
 
   <app-principal-catalogo [cabecalhoSecao]="cabecalhoSecao"
     [isLoggedIn]="isLoggedIn"

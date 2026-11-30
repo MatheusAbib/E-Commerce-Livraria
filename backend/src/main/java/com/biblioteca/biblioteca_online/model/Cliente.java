@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
@@ -18,6 +19,16 @@ public class Cliente {
 
     private String nome;
     private String email;
+
+    @JsonIgnore
+    @Column(name = "google_sub", unique = true, length = 255)
+    private String googleSub;
+
+    @JsonIgnore
+    @Column(name = "versao_autenticacao", nullable = false)
+    private long versaoAutenticacao = 0L;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
     private String telefone;
     private String tipotelefone;
@@ -94,6 +105,42 @@ public class Cliente {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isGoogleVinculado() {
+        return googleSub != null && !googleSub.isBlank();
+    }
+
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isPossuiSenha() {
+        return senha != null && !senha.isBlank();
+    }
+
+    @JsonIgnore
+    public long getVersaoAutenticacao() {
+        return versaoAutenticacao;
+    }
+
+    @JsonIgnore
+    public void setVersaoAutenticacao(long versaoAutenticacao) {
+        this.versaoAutenticacao = versaoAutenticacao;
+    }
+
+    public void incrementarVersaoAutenticacao() {
+        this.versaoAutenticacao = Math.incrementExact(
+                this.versaoAutenticacao
+        );
+    }
+
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public void setGoogleSub(String googleSub) {
+        this.googleSub = googleSub;
     }
 
     public String getSenha() {

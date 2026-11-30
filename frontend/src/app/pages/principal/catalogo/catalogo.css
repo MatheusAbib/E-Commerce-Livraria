@@ -487,6 +487,9 @@ mark.livro-destaque {
     gap: 20px;
   }
 
+  .filtros-lateral{
+    position: static !important;
+  }
   .produtos-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
@@ -523,9 +526,6 @@ mark.livro-destaque {
 }
 
 @media (max-width: 760px) {
-  .filtros-lateral{
-    position: static !important;
-  }
   .produtos-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -534,14 +534,15 @@ mark.livro-destaque {
     width: 100%;
   }
 
-  .filtros-conteudo {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    .filtros-conteudo {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+     gap: 20px;
   }
 
   .filtro-grupo {
     margin: 0;
+    border-bottom: none;
   }
 
   .filtro-acoes[appGrupoAcoes] {
@@ -561,10 +562,7 @@ mark.livro-destaque {
 }
 
 @media (max-width: 480px) {
-  .filtros-conteudo {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 20px;
-  }
+
 
   .catalogo-ordenacao {
     width: 100%;
@@ -649,4 +647,24 @@ mark.livro-destaque {
 :host ::ng-deep .produtos-lista .p-paginator .p-dropdown {
   border-radius: 0;
   box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .livro-acoes {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .livro-acoes .livro-compra {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .livro-acoes .livro-adicionar-texto {
+    display: none;
+  }
 }

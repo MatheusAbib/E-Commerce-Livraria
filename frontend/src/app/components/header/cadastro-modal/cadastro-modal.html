@@ -1,9 +1,9 @@
 <app-modal-base
-  [visivel]="visible"
+  [visivel]="visible && !vinculacaoNecessaria"
   largura="480px"
-  [fecharAoClicarFora]="!loading"
-  [fecharComEscape]="!loading"
-  [bloqueado]="loading"
+  [fecharAoClicarFora]="!loading && !loadingGoogle"
+  [fecharComEscape]="!loading && !loadingGoogle"
+  [bloqueado]="loading || loadingGoogle"
   (fechar)="fechar()">
 
   <app-modal-cabecalho
@@ -11,13 +11,36 @@
     subtitulo="Preencha os dados para se cadastrar"
     icone="pi pi-user-plus"
     (fechar)="fechar()"
-    [desabilitarFechar]="loading">
+    [desabilitarFechar]="loading || loadingGoogle">
   </app-modal-cabecalho>
 
   <app-modal-corpo>
+    <div class="auth-google-topo">
+      <app-botao-google
+        *ngIf="visible && !vinculacaoNecessaria"
+        modo="signup_with"
+        [ativo]="visible"
+        [desabilitado]="loading || loadingGoogle"
+        (credencial)="fazerCadastroGoogle($event)"
+        (erro)="tratarErroGoogle($event)">
+      </app-botao-google>
+
+      <div
+        class="auth-google-processando"
+        *ngIf="loadingGoogle"
+        role="status">
+        <i class="pi pi-spin pi-spinner"></i>
+        Autenticando com o Google...
+      </div>
+
+      <div class="auth-google-divider">
+        <span>Ou</span>
+      </div>
+    </div>
+
     <div class="cadastro-modal-body">
       <div appGrupoCampo class="campo-autenticacao" rotulo="Nome completo" campoId="cadastro-modal-nome" obrigatorio>
-        <input appCampo aparencia="autenticacao" id="cadastro-modal-nome" type="text" [(ngModel)]="nome" placeholder="Seu nome completo" class="auth-input" [disabled]="loading">
+        <input appCampo aparencia="autenticacao" id="cadastro-modal-nome" type="text" [(ngModel)]="nome" placeholder="Seu nome completo" class="auth-input" [disabled]="loading || loadingGoogle">
       </div>
 
       <div appGrupoCampo class="campo-autenticacao" rotulo="E-mail" campoId="cadastro-modal-email" obrigatorio>
@@ -29,7 +52,7 @@
           [(ngModel)]="email"
           placeholder="seu@email.com"
           class="auth-input"
-          [disabled]="loading"
+          [disabled]="loading || loadingGoogle"
           (blur)="verificarEmail()"
           [class.input-invalido]="emailTocado && !validarEmail(email)"
           [invalido]="emailTocado && !validarEmail(email)"
@@ -52,7 +75,7 @@
           autocomplete="new-password"
           [(ngModel)]="senha"
           placeholder="Crie uma senha"
-          [disabled]="loading">
+          [disabled]="loading || loadingGoogle">
         </app-campo-senha>
 
         <app-forca-senha
@@ -73,7 +96,7 @@
           [(ngModel)]="confirmarSenha"
           placeholder="Confirme sua senha"
           (keyup.enter)="fazerCadastro()"
-          [disabled]="loading">
+          [disabled]="loading || loadingGoogle">
         </app-campo-senha>
       </div>
     </div>
@@ -90,10 +113,12 @@
         larguraTotal
         textoCarregando="Cadastrando..."
         [carregando]="loading"
-        [desabilitado]="!formValido()"
+        [desabilitado]="!formValido() || loadingGoogle"
         (click)="fazerCadastro()">
         Cadastrar
       </button>
+
+      
 
       <div class="auth-register">
         <span>Já tem uma conta?</span>
@@ -101,7 +126,7 @@
           appBotao
           variante="link"
           aparencia="autenticacao"
-          [desabilitado]="loading"
+          [desabilitado]="loading || loadingGoogle"
           (click)="abrirLogin()">
           Entre
         </button>
@@ -110,4 +135,11 @@
   </app-modal-rodape>
 </app-modal-base>
 
+<app-vinculacao-google
+  *ngIf="visible && vinculacaoNecessaria"
+  [processando]="loadingGoogle"
+  (cancelar)="cancelarVinculacao()"
+  (confirmar)="fazerCadastroGoogle($event.credential, $event.senha)"
+  (erro)="tratarErroGoogle($event)">
+</app-vinculacao-google>
 <app-notificacao></app-notificacao>

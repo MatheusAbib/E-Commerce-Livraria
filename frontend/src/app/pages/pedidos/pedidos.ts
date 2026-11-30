@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../components/shared/images';
 import { EnderecoService } from '../../services/endereco.service';
 import { PedidoService } from '../../services/pedido.service';
 import { AvaliacaoService } from '../../services/avaliacao.service';
@@ -27,7 +28,7 @@ import { ChatService } from '../../services/chat.service';
 @Component({
   selector: 'app-pedidos',
   standalone: true,
-  imports: [NotificacaoComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent, ImagemPreviewComponent, CampoArquivoComponent, EstadoVazioComponent, CarregamentoComponent, CampoAvaliacaoComponent, CampoDirective, 
+  imports: [ImagemDirective, NotificacaoComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent, ModalRodapeComponent, ModalConfirmacaoComponent, ImagemPreviewComponent, CampoArquivoComponent, EstadoVazioComponent, CarregamentoComponent, CampoAvaliacaoComponent, CampoDirective, 
     CommonModule,
     FormsModule,
     RouterModule,

@@ -1,0 +1,108 @@
+<app-modal-base
+  [visivel]="true"
+  largura="440px"
+  [fecharAoClicarFora]="!processando"
+  [fecharComEscape]="!processando"
+  [bloqueado]="processando"
+  (fechar)="fechar()">
+
+  <app-modal-cabecalho
+    titulo="Vincular conta Google"
+    subtitulo="Confirme a propriedade da sua conta"
+    icone="pi pi-link"
+    [desabilitarFechar]="processando"
+    (fechar)="fechar()">
+  </app-modal-cabecalho>
+
+  <app-modal-corpo>
+    <div class="vinculacao-conteudo">
+      <div class="vinculacao-aviso">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <div>
+          <strong>
+            {{ origem === 'perfil'
+              ? 'Vincule sua conta Google'
+              : 'Você já possui uma conta' }}
+          </strong>
+          <p>
+            {{ origem === 'perfil'
+              ? 'Selecione uma conta Google com o mesmo e-mail cadastrado na Livraria.'
+              : 'O e-mail da conta Google selecionada já está cadastrado na Livraria Online.' }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        *ngIf="origem === 'perfil'"
+        class="vinculacao-aviso">
+        <i class="pi pi-envelope"></i>
+        <div>
+          <strong>E-mail cadastrado</strong>
+          <p>{{ email }}</p>
+        </div>
+      </div>
+
+      <p class="vinculacao-descricao">
+        {{ origem === 'perfil'
+          ? 'Informe sua senha atual e selecione sua conta Google.'
+          : 'Informe sua senha atual e selecione novamente a mesma conta Google para vinculá-la ao seu cadastro.' }}
+      </p>
+
+      <div
+        appGrupoCampo
+        class="campo-autenticacao"
+        rotulo="Senha atual"
+        campoId="vinculacao-google-senha"
+        obrigatorio>
+
+        <app-campo-senha
+          campoId="vinculacao-google-senha"
+          rotulo="Senha atual"
+          aparencia="autenticacao"
+          autocomplete="current-password"
+          placeholder="Digite sua senha cadastrada"
+          [(ngModel)]="senha"
+          [disabled]="processando">
+        </app-campo-senha>
+      </div>
+
+      <div class="vinculacao-seguranca">
+        <i class="pi pi-shield" aria-hidden="true"></i>
+        <span>
+          Seus pedidos, favoritos e dados cadastrais serão preservados.
+        </span>
+      </div>
+    </div>
+  </app-modal-corpo>
+
+  <app-modal-rodape>
+    <div class="vinculacao-acoes">
+
+      <app-botao-google
+        modo="continue_with"
+        [desabilitado]="!senha || processando"
+        (credencial)="confirmarVinculacao($event)"
+        (erro)="erro.emit($event)">
+      </app-botao-google>
+
+      <div
+        *ngIf="processando"
+        class="vinculacao-processando"
+        role="status">
+        <i class="pi pi-spin pi-spinner"></i>
+        Confirmando autenticação...
+      </div>
+
+      <button
+        appBotao
+        variante="secundario"
+        aparencia="autenticacao"
+        tamanho="grande"
+        larguraTotal
+        [desabilitado]="processando"
+        (click)="fechar()">
+        Cancelar
+      </button>
+    </div>
+  </app-modal-rodape>
+</app-modal-base>

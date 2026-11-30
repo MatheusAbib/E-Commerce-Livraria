@@ -8,6 +8,9 @@ import java.util.List;
 
 public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
 
+    @Query("SELECT a.livro.id, AVG(a.nota), COUNT(a), MAX(a.nota), MIN(a.nota) FROM Avaliacao a GROUP BY a.livro.id")
+    List<Object[]> buscarResumosAgrupados();
+
     List<Avaliacao> findByLivroId(Long livroId);
 
     List<Avaliacao> findByClienteId(Long clienteId);

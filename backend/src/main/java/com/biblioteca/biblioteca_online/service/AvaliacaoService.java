@@ -65,6 +65,22 @@ public class AvaliacaoService {
         return avaliacaoRepository.findByClienteId(clienteId);
     }
 
+    @Transactional(readOnly = true)
+    public java.util.Map<Long, AvaliacaoResumoDTO> buscarResumosAgrupados() {
+        java.util.Map<Long, AvaliacaoResumoDTO> resumos = new java.util.HashMap<>();
+
+        for (Object[] linha : avaliacaoRepository.buscarResumosAgrupados()) {
+            resumos.put(((Number) linha[0]).longValue(), new AvaliacaoResumoDTO(
+                ((Number) linha[1]).doubleValue(),
+                ((Number) linha[2]).longValue(),
+                ((Number) linha[3]).doubleValue(),
+                ((Number) linha[4]).doubleValue()
+            ));
+        }
+
+        return resumos;
+    }
+
     public AvaliacaoResumoDTO getResumoAvaliacoesPorLivro(Long livroId) {
         Double media = avaliacaoRepository.calcularMediaPorLivro(livroId);
         Long total = avaliacaoRepository.contarAvaliacoesPorLivro(livroId);

@@ -11,7 +11,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1100;
+  z-index: 1;
   width: 100%;
   background: #b54747;
   color: #ffffff;
@@ -71,6 +71,7 @@
 @media (max-width: 1220px) {
   #main-header:has(.header-pendencias) .header-container {
     width: calc(100% - 24px);
+    z-index: 1;
   }
 
   .header-pendencias-container {
@@ -841,6 +842,6 @@ header.header-inicial {
   }
 
   .menu-toggle {
-    z-index: 1020;
+    z-index: 1;
   }
 }

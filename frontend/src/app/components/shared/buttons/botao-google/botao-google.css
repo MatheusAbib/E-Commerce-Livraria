@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.google-auth {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.google-auth[hidden] {
+  display: none;
+}
+
+.google-auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.google-auth-container-oculto {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.google-auth-desabilitado {
+  opacity: .55;
+  pointer-events: none;
+}
+
+.google-auth-carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 10px;
+  border: 1px solid #e2e5e9;
+  background: #ffffff;
+  color: #737d8b;
+  font-size: 11px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.google-auth-carregando i {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.google-auth-erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 10px;
+  background: #f7f8fa;
+  border: 1px solid #e2e5e9;
+  box-sizing: border-box;
+}
+
+.google-auth-erro > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #737d8b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.google-auth-tentar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px;
+  background: transparent;
+  border: 0;
+  color: #1a2332;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.google-auth-tentar:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.google-auth-tentar:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.google-auth-tentar:focus-visible {
+  outline: 2px solid #2a5298;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .google-auth-carregando {
+    font-size: 10px;
+  }
+}

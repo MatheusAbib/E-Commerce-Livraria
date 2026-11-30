@@ -186,10 +186,9 @@
               <a class="livro-capa-link" href="#produtos"
                 (click)="$event.preventDefault(); verDetalhes(livro)"
                 [attr.aria-label]="'Ver detalhes de ' + livro.titulo">
-                <img
-                  [src]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
-                  [alt]="livro.titulo"
-                  loading="lazy">
+                <img loading="lazy" fetchpriority="auto" decoding="async" appImagem
+                  larguraCapa="400" [capaOriginal]="livro.imagemUrl ? '/uploads/' + livro.imagemUrl : '/images/livro.png'"
+                  [alt]="livro.titulo">
               </a>
 
               <span class="livro-indisponivel" *ngIf="!livro.ativo || estoqueDisponivel(livro) <= 0">
@@ -258,7 +257,7 @@
                 <span *ngIf="!isLoggedIn" class="livro-compra"
                   pTooltip="Faça login para comprar" tooltipPosition="top">
                   <button appBotao variante="primario" icone="pi pi-cart-plus"
-                    [larguraTotal]="true" [desabilitado]="true">Adicionar</button>
+                    [larguraTotal]="true" [desabilitado]="true" aria-label="Adicionar ao carrinho"><span class="livro-adicionar-texto">Adicionar</span></button>
                 </span>
 
                 <span *ngIf="isLoggedIn" class="livro-compra">
@@ -266,7 +265,7 @@
                     [larguraTotal]="true"
                     [desabilitado]="limiteAdicao(livro) <= 0 || !livro.ativo"
                     [carregando]="carregandoCarrinho[livro.id]"
-                    (click)="adicionarAoCarrinho(livro.id)">Adicionar</button>
+                    (click)="adicionarAoCarrinho(livro.id)" aria-label="Adicionar ao carrinho"><span class="livro-adicionar-texto">Adicionar</span></button>
                 </span>
               </div>
             </div>

@@ -49,3 +49,8 @@ Thumbs.db
 /frontend/node_modules/
 /frontend/dist/
 /frontend/.angular/cache/
+.env
+.env.*
+!.env.example
+.vercel/
+/backend/uploads/capas-otimizadas/

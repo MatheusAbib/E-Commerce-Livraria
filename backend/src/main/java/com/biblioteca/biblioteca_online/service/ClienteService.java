@@ -44,7 +44,36 @@ public class ClienteService {
     @Autowired
     private CarteiraService carteiraService;
 
+    @Autowired
+    private RecuperacaoSenhaTokenService recuperacaoSenhaTokenService;
+
     private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
+    private Cliente bloquearCliente(Long id) {
+        Cliente cliente = clienteRepository.buscarPorIdComBloqueio(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Cliente não encontrado.")
+                );
+
+        entityManager.refresh(
+                cliente,
+                jakarta.persistence.LockModeType.PESSIMISTIC_WRITE
+        );
+
+        return cliente;
+    }
+
+    private void validarAlteracaoEmail(Cliente cliente, String novoEmail) {
+        if (cliente.isGoogleVinculado()
+                && !java.util.Objects.equals(cliente.getEmail(), novoEmail)) {
+            throw new IllegalArgumentException(
+                "Desvincule sua conta Google antes de alterar o e-mail."
+            );
+        }
+    }
 
     public boolean emailJaExiste(String email) {
         return clienteRepository.findByEmail(email) != null;
@@ -169,7 +198,14 @@ public void reativarAtendimento(Long pedidoId) {
 
     @Transactional
     public Cliente atualizarClienteComEnderecos(Long id, Cliente clienteAtualizado) {
-        return clienteRepository.findById(id).map(cliente -> {
+
+        if (clienteAtualizado.getSenha() != null) {
+            throw new IllegalArgumentException(
+                    "Utilize a opção específica de alteração de senha."
+            );
+        }
+
+        return java.util.Optional.of(bloquearCliente(id)).map(cliente -> {
             Cliente clienteAntigo = new Cliente();
             clienteAntigo.setNome(cliente.getNome());
             clienteAntigo.setEmail(cliente.getEmail());
@@ -183,6 +219,15 @@ public void reativarAtendimento(Long pedidoId) {
             List<Cartao> cartoesAntigos = cliente.getCartoes();
 
             cliente.setNome(clienteAtualizado.getNome());
+            validarAlteracaoEmail(cliente, clienteAtualizado.getEmail());
+
+            if (!java.util.Objects.equals(
+                    cliente.getEmail(),
+                    clienteAtualizado.getEmail())) {
+
+                recuperacaoSenhaTokenService.invalidarTokensDoCliente(id);
+            }
+
             cliente.setEmail(clienteAtualizado.getEmail());
             cliente.setTelefone(clienteAtualizado.getTelefone());
             cliente.setTipotelefone(clienteAtualizado.getTipotelefone());
@@ -309,9 +354,19 @@ public void reativarAtendimento(Long pedidoId) {
         }).orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado"));
     }
 
+    @Transactional
     public void mudarStatusCliente(Long id, Boolean ativo, String motivo) {
-        Cliente cliente = clienteRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado"));
+
+        if (ativo == null) {
+            throw new IllegalArgumentException("Informe o status do cliente.");
+        }
+
+        Cliente cliente = bloquearCliente(id);
+
+        if (cliente.isAtivo() && !ativo) {
+            cliente.incrementarVersaoAutenticacao();
+            recuperacaoSenhaTokenService.invalidarTokensDoCliente(id);
+        }
 
         String statusAntigo = cliente.isAtivo() ? "Ativo" : "Inativo";
         cliente.setAtivo(ativo);
@@ -357,27 +412,157 @@ public void reativarAtendimento(Long pedidoId) {
         return clienteRepository.findById(id);  
     }
 
-    public void alterarSenha(Long id, String senha, String confirmacaoSenha) {
+    @Transactional
+    public void alterarSenha(
+            Long id,
+            String senhaAtual,
+            String senha,
+            String confirmacaoSenha) {
+
+        if (senhaAtual == null || senhaAtual.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Informe sua senha atual."
+            );
+        }
+
         if (senha == null || confirmacaoSenha == null) {
-            throw new IllegalArgumentException("Senha e confirmação não podem ser nulas.");
+            throw new IllegalArgumentException(
+                    "Informe a nova senha e sua confirmação."
+            );
         }
+
         if (!senha.equals(confirmacaoSenha)) {
-            throw new IllegalArgumentException("Senhas não coincidem.");
+            throw new IllegalArgumentException(
+                    "As senhas não coincidem."
+            );
         }
+
         validarSenhaForte(senha);
 
-        Cliente cliente = clienteRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado."));
+        Cliente cliente = bloquearCliente(id);
 
-        String senhaCriptografada = passwordEncoder.encode(senha);
-        cliente.setSenha(senhaCriptografada);
-        clienteRepository.save(cliente);
+        if (!cliente.isAtivo()) {
+            throw new IllegalArgumentException(
+                    "Sua conta não está disponível para esta operação."
+            );
+        }
 
-        logService.salvarLog(new Log(id, cliente.getNome(), "alteracao_senha",
-            "Senha alterada com sucesso", "success"));
+        if (!cliente.isPossuiSenha()) {
+            throw new IllegalArgumentException(
+                    "A criação de senha exige confirmação por e-mail."
+            );
+        }
+
+        if (senhaAtual.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(senhaAtual, cliente.getSenha())) {
+            throw new IllegalArgumentException(
+                    "Senha atual incorreta."
+            );
+        }
+
+        if (passwordEncoder.matches(senha, cliente.getSenha())) {
+            throw new IllegalArgumentException(
+                    "A nova senha deve ser diferente da senha atual."
+            );
+        }
+
+        cliente.setSenha(passwordEncoder.encode(senha));
+
+        clienteRepository.saveAndFlush(cliente);
+
+        recuperacaoSenhaTokenService.invalidarTokensDoCliente(id);
+
+        logService.salvarLog(new Log(
+                id,
+                cliente.getNome(),
+                "alteracao_senha",
+                "Senha alterada com sucesso",
+                "success"
+        ));
+    }
+    @Transactional
+    public void redefinirSenhaPorToken(
+            String token,
+            String senha,
+            String confirmacaoSenha,
+            RecuperacaoSenhaTokenService tokenService) {
+
+        if (senha == null || confirmacaoSenha == null) {
+            throw new IllegalArgumentException(
+                    "Informe a nova senha e sua confirmação."
+            );
+        }
+
+        if (!senha.equals(confirmacaoSenha)) {
+            throw new IllegalArgumentException(
+                    "As senhas não coincidem."
+            );
+        }
+
+        validarSenhaForte(senha);
+
+        Long clienteId = tokenService.identificarCliente(token)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "O link é inválido ou está expirado."
+                        )
+                );
+
+        Cliente cliente = bloquearCliente(clienteId);
+
+        if (!cliente.isAtivo()) {
+            throw new IllegalArgumentException(
+                    "O link é inválido ou está expirado."
+            );
+        }
+
+        if (!tokenService.consumirToken(token, clienteId)) {
+            throw new IllegalArgumentException(
+                    "O link é inválido ou está expirado."
+            );
+        }
+
+        boolean criandoSenha = !cliente.isPossuiSenha();
+
+        if (!criandoSenha
+                && passwordEncoder.matches(
+                        senha,
+                        cliente.getSenha())) {
+
+            throw new IllegalArgumentException(
+                    "A nova senha deve ser diferente da senha atual."
+            );
+        }
+
+        cliente.setSenha(passwordEncoder.encode(senha));
+
+        cliente.incrementarVersaoAutenticacao();
+
+        clienteRepository.saveAndFlush(cliente);
+
+        tokenService.invalidarTokensDoCliente(clienteId);
+
+        logService.salvarLog(new Log(
+                clienteId,
+                cliente.getNome(),
+                criandoSenha
+                        ? "criacao_senha"
+                        : "recuperacao_senha",
+                criandoSenha
+                        ? "Senha criada por confirmação de e-mail"
+                        : "Senha redefinida por recuperação de acesso",
+                "success"
+        ));
     }
 
     private void validarSenhaForte(String senha) {
+
+        if (senha != null &&
+                senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException(
+                    "A senha deve possuir no máximo 72 bytes."
+            );
+        }
         if (senha == null || senha.length() < 8) {
             throw new IllegalArgumentException("A senha deve ter no mínimo 8 caracteres.");
         }
@@ -445,7 +630,12 @@ public void reativarAtendimento(Long pedidoId) {
    public Cliente login(String email, String senha) {
     Cliente cliente = clienteRepository.findByEmail(email);
 
-    if (cliente != null && BCrypt.checkpw(senha, cliente.getSenha())) {
+    if (cliente != null
+            && cliente.isAtivo()
+            && senha != null
+            && cliente.getSenha() != null
+            && !cliente.getSenha().isBlank()
+            && BCrypt.checkpw(senha, cliente.getSenha())) {
         Log log = new Log(cliente.getId(), cliente.getNome(), "login", "Login realizado com sucesso", "success");
         logService.salvarLog(log);
         
@@ -453,6 +643,9 @@ public void reativarAtendimento(Long pedidoId) {
         clienteResponse.setId(cliente.getId());
         clienteResponse.setNome(cliente.getNome());
         clienteResponse.setEmail(cliente.getEmail());
+        clienteResponse.setGoogleSub(cliente.getGoogleSub());
+        clienteResponse.setVersaoAutenticacao(cliente.getVersaoAutenticacao());
+        clienteResponse.setSenha(cliente.getSenha());
         clienteResponse.setPerfil(cliente.getPerfil());
         clienteResponse.setAtivo(cliente.isAtivo());
         clienteResponse.setDataCadastro(cliente.getDataCadastro());
@@ -471,8 +664,7 @@ public void reativarAtendimento(Long pedidoId) {
 
     @Transactional
     public Cliente atualizarDadosPessoais(Long id, Cliente clienteAtualizado) {
-        Cliente clienteAtual = clienteRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado"));
+        Cliente clienteAtual = bloquearCliente(id);
 
         String nomeAntigo = clienteAtual.getNome();
         String emailAntigo = clienteAtual.getEmail();
@@ -481,6 +673,15 @@ public void reativarAtendimento(Long pedidoId) {
         String cpfAntigo = clienteAtual.getCpf();
 
         clienteAtual.setNome(clienteAtualizado.getNome());
+        validarAlteracaoEmail(clienteAtual, clienteAtualizado.getEmail());
+
+        if (!java.util.Objects.equals(
+                clienteAtual.getEmail(),
+                clienteAtualizado.getEmail())) {
+
+            recuperacaoSenhaTokenService.invalidarTokensDoCliente(id);
+        }
+
         clienteAtual.setEmail(clienteAtualizado.getEmail());
         clienteAtual.setTelefone(clienteAtualizado.getTelefone());
         clienteAtual.setTipotelefone(clienteAtualizado.getTipotelefone());
@@ -488,10 +689,10 @@ public void reativarAtendimento(Long pedidoId) {
         clienteAtual.setNascimento(clienteAtualizado.getNascimento());
         clienteAtual.setGenero(clienteAtualizado.getGenero());
 
-        if (clienteAtualizado.getSenha() != null && !clienteAtualizado.getSenha().isEmpty()) {
-            validarSenhaForte(clienteAtualizado.getSenha());
-            String senhaCriptografada = passwordEncoder.encode(clienteAtualizado.getSenha());
-            clienteAtual.setSenha(senhaCriptografada);
+        if (clienteAtualizado.getSenha() != null) {
+            throw new IllegalArgumentException(
+                    "Utilize a opção específica de alteração de senha."
+            );
         }
 
         Cliente atualizado = clienteRepository.save(clienteAtual);

@@ -9,9 +9,9 @@
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-black.svg)](https://vercel.com/)
 [![DigitalOcean](https://img.shields.io/badge/Backend-DigitalOcean-0080FF.svg)](https://www.digitalocean.com/)
 
-Sistema completo de livraria online desenvolvido com **Spring Boot** no backend e **Angular** no frontend. Reúne catálogo literário, recomendações personalizadas, gerenciamento de autores, carrinho com reserva temporária de estoque, pedidos, pagamentos simulados, devoluções, cupons, avaliações, notificações, atendimento em tempo real e relatórios administrativos.
+Sistema completo de livraria online desenvolvido com **Spring Boot** no backend e **Angular** no frontend. Reúne autenticação tradicional e com Google, recuperação de senha por e-mail, catálogo literário, recomendações personalizadas, gerenciamento de autores, carrinho com reserva temporária de estoque, pedidos, pagamentos simulados, devoluções, cupons, avaliações, notificações, atendimento em tempo real e relatórios administrativos.
 
-> 🔗 **Acesse o projeto online:** [Livraria Online](https://livrariaonline-gold.vercel.app/)
+> 🔗 **Acesse o projeto online:** (https://livrariaonline-gold.vercel.app/)
 
 ---
 
@@ -28,6 +28,8 @@ O ambiente administrativo centraliza o gerenciamento de livros, autores, cliente
 - Interface responsiva com identidade visual editorial.
 - API REST desenvolvida com Spring Boot.
 - Autenticação e autorização utilizando JWT.
+- Login e cadastro integrados ao Google.
+- Recuperação e criação de senha por e-mail utilizando Brevo.
 - Persistência de dados com MySQL e Spring Data JPA.
 - Comunicação em tempo real com WebSocket e STOMP.
 - Catálogo com filtros avançados e informações bibliográficas.
@@ -54,6 +56,8 @@ O ambiente administrativo centraliza o gerenciamento de livros, autores, cliente
 | MySQL | 8.0 | Banco de dados de produção |
 | JWT | 0.12.x | Tokens de autenticação |
 | Maven | 3.9.x | Gerenciamento de dependências |
+| Spring Security OAuth2 JOSE | — | Validação de tokens de identidade do Google |
+| BCrypt | — | Hash e verificação de senhas |
 
 ### Frontend
 
@@ -70,6 +74,7 @@ O ambiente administrativo centraliza o gerenciamento de livros, autores, cliente
 | html2canvas | — | Captura de elementos para exportação |
 | HTML5 | — | Estrutura das interfaces |
 | CSS3 | — | Estilização e responsividade |
+| Google Identity Services | — | Autenticação com contas Google |
 
 ### Infraestrutura
 
@@ -82,6 +87,8 @@ O ambiente administrativo centraliza o gerenciamento de livros, autores, cliente
 | Apache Maven | Compilação do backend |
 | Angular CLI | Compilação do frontend |
 | Git e GitHub | Versionamento do código-fonte |
+| Google Cloud | Configuração das credenciais OAuth 2.0 |
+| Brevo | Envio de e-mails transacionais |
 
 ---
 
@@ -115,7 +122,15 @@ As recomendações consideram exclusivamente livros ativos e disponíveis, prior
 #### Autenticação e Perfil
 
 - Login e cadastro com validação.
-- Recuperação e alteração de senha.
+- Login e cadastro utilizando contas Google.
+- Vinculação de contas existentes mediante confirmação de senha.
+- Vinculação e desvinculação do Google pelo perfil.
+- Gerenciamento dos métodos de acesso à conta.
+- Recuperação de senha por e-mail utilizando Brevo.
+- Criação de senha para contas cadastradas exclusivamente pelo Google.
+- Alteração de senha mediante confirmação da senha atual.
+- Redefinição de senha por meio de página dedicada.
+- Acesso ao modal de login após a redefinição de senha.
 - Edição de informações pessoais.
 - Gerenciamento de múltiplos endereços de entrega e cobrança.
 - Gerenciamento de cartões para pagamentos simulados.
@@ -337,6 +352,9 @@ A aplicação utiliza uma arquitetura cliente-servidor com separação entre int
 - Repositories responsáveis pelas operações de persistência.
 - Entidades e DTOs para representação e transferência de dados.
 - Configurações de segurança e comunicação WebSocket.
+- Serviços especializados em autenticação Google e validação de tokens de identidade.
+- Serviços de recuperação de senha e envio de e-mails transacionais.
+- Tarefas agendadas para limpeza de tokens e códigos de autenticação expirados.
 
 ### Frontend
 
@@ -347,17 +365,19 @@ A aplicação utiliza uma arquitetura cliente-servidor com separação entre int
 - Interceptores de autenticação e tratamento de sessão.
 - Configurações separadas por ambiente.
 - Seções independentes na página inicial.
+- Integração com Google Identity Services.
+- Página pública dedicada à criação e redefinição de senha.
 
 ### Componentes Compartilhados
 
 | Grupo | Componentes |
 |-------|-------------|
-| Botões | Botões de ação, botões de ícone e grupos de ações |
+| Botões | Botões de ação, botões de ícone, grupos de ações e autenticação Google |
 | Formulários | Campos de texto, senha, seleção, quantidade e valores monetários |
 | Validação | Máscaras, mensagens de erro e indicador de força de senha |
 | Arquivos | Campos de upload e pré-visualização de imagens |
 | Avaliações | Componente reutilizável de avaliação por estrelas |
-| Modais | Estrutura base, cabeçalho, conteúdo, rodapé e confirmação |
+| Modais | Estrutura base, cabeçalho, conteúdo, rodapé, confirmação, vinculação Google e recuperação de senha |
 | Notificações | Mensagens de sucesso, erro, aviso e informação |
 
 A componentização reduz duplicações, facilita a manutenção e mantém a consistência visual e funcional entre as interfaces.
@@ -372,7 +392,9 @@ O sistema utiliza MySQL com persistência realizada por Spring Data JPA e Hibern
 
 | Tabela | Descrição |
 |--------|-----------|
-| `cliente` | Dados cadastrais dos usuários |
+| `cliente` | Dados cadastrais, métodos de autenticação, identificação Google e versão de autenticação |
+| `recuperacao_senha` | Tokens de recuperação e criação de senha, validade e controle de utilização |
+| `autenticacao_google_nonce` | Códigos temporários para validação das autenticações Google |
 | `livros` | Catálogo, informações bibliográficas, preços e estoque |
 | `autores` | Fotografias, biografias e informações dos autores |
 | `carrinhos` | Carrinhos persistentes e períodos de reserva |
@@ -407,6 +429,21 @@ Os registros incluem informações bibliográficas, características físicas, s
 - Autenticação JWT com tokens assinados.
 - Tokens com validade de 24 horas.
 - Hash de senhas utilizando BCrypt.
+- Identificação dos usuários nos tokens JWT por identificador permanente.
+- Autenticação Google utilizando OAuth 2.0 e OpenID Connect.
+- Validação da assinatura, emissor, destinatário e validade dos tokens Google no backend.
+- Verificação de e-mails confirmados pelo Google.
+- Códigos de autenticação Google de utilização única com validade de cinco minutos.
+- Vinculação de contas existentes mediante confirmação de senha.
+- Identificadores Google únicos para prevenção de contas duplicadas.
+- Tokens de recuperação de senha armazenados como hashes SHA-256.
+- Links de recuperação com validade de 30 minutos e utilização única.
+- Invalidação de links anteriores após uma nova solicitação autorizada.
+- Limitação de tentativas nos endpoints de autenticação e recuperação.
+- Intervalo mínimo de 60 segundos entre emissões de tokens de recuperação para uma mesma conta.
+- Proteção contra enumeração de usuários por meio de respostas genéricas.
+- Revogação das sessões anteriores após redefinição de senha.
+- Armazenamento de credenciais sensíveis em variáveis de ambiente.
 - Interceptor para inclusão automática do token nas requisições.
 - Monitoramento da validade da sessão.
 - Encerramento automático de sessões expiradas.
@@ -428,6 +465,29 @@ Os registros incluem informações bibliográficas, características físicas, s
 ---
 
 ## 🛣️ Fluxos Principais
+
+### 🔑 Fluxo de Autenticação Google
+
+1. Usuário seleciona a opção de autenticação com Google.
+2. Sistema gera um código temporário de autenticação.
+3. Usuário seleciona sua conta Google.
+4. Backend valida o token de identidade recebido.
+5. Sistema identifica se a conta já está cadastrada ou vinculada.
+6. Contas existentes sem vínculo exigem confirmação da senha atual.
+7. Novos usuários são cadastrados automaticamente.
+8. Sistema emite um token JWT e inicia a sessão.
+
+### 🔐 Fluxo de Recuperação e Criação de Senha
+
+1. Usuário solicita a recuperação de senha pelo modal de login ou a criação de senha pelo perfil.
+2. Backend verifica a existência e a situação da conta.
+3. Sistema gera um token temporário de utilização única.
+4. Brevo envia as instruções ao e-mail cadastrado.
+5. Usuário acessa a página de redefinição de senha.
+6. Sistema valida o token e os requisitos da nova senha.
+7. A senha é armazenada utilizando BCrypt.
+8. O token é invalidado e as sessões anteriores são revogadas.
+9. Usuário pode abrir o modal de login e acessar sua conta.
 
 ### 🛒 Fluxo de Compra
 
@@ -474,7 +534,17 @@ Os registros incluem informações bibliográficas, características físicas, s
 
 ### Clientes
 
-- Senha com no mínimo oito caracteres, incluindo letras maiúsculas, minúsculas e caracteres especiais.
+- Cadastro tradicional exige nome, e-mail e senha.
+- Cadastro com Google permite a criação de contas sem senha local.
+- E-mails e identificadores Google devem ser únicos.
+- Senha com no mínimo oito caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais.
+- Senhas limitadas a 72 bytes para compatibilidade com BCrypt.
+- Contas vinculadas ao Google não permitem alteração direta do e-mail.
+- A vinculação de contas existentes exige confirmação da senha atual.
+- A desvinculação do Google exige uma senha local previamente cadastrada e sua confirmação.
+- Contas exclusivamente Google podem criar uma senha mediante confirmação por e-mail.
+- A criação ou redefinição de senha preserva o vínculo com o Google.
+- Contas inativas não podem realizar autenticação ou recuperação de senha.
 - Preenchimento dos dados cadastrais necessários para realizar compras.
 - Endereços de entrega e cobrança cadastrados.
 - Classificação baseada no histórico de compras.
@@ -499,6 +569,10 @@ Os registros incluem informações bibliográficas, características físicas, s
 - Indicadores de carregamento e estados vazios.
 - Tratamento de imagens indisponíveis.
 - Tratamento de sessões expiradas.
+- Tratamento de falhas na autenticação Google.
+- Tratamento de conflitos de vinculação de contas.
+- Identificação de links de recuperação inválidos, expirados ou utilizados.
+- Tratamento de limites de tentativas e indisponibilidade temporária.
 - Validação de disponibilidade e reservas.
 - Tratamento de exceções no backend.
 - Registro de operações relevantes.
@@ -514,6 +588,8 @@ A aplicação possui interfaces adaptadas para computadores, tablets e celulares
 - Filtros adaptados à largura da tela.
 - Carrosséis com navegação horizontal.
 - Formulários e modais responsivos.
+- Botões de autenticação Google adaptados à largura dos modais.
+- Página responsiva de criação e redefinição de senha.
 - Tipografia e espaçamentos adaptáveis.
 - Componentes de interface padronizados.
 
@@ -543,12 +619,17 @@ A aplicação possui interfaces adaptadas para computadores, tablets e celulares
 
 O frontend é hospedado na Vercel, enquanto o backend é executado em um servidor DigitalOcean, utilizando PM2 para gerenciamento do processo Java e MySQL para persistência dos dados.
 
----
+### Integrações Externas
 
-## 📌 Sobre o Projeto
+| Serviço | Finalidade |
+|---------|------------|
+| Google Cloud | Configuração das credenciais de autenticação |
+| Google Identity Services | Login e cadastro utilizando contas Google |
+| Google JWKS | Validação da assinatura dos tokens de identidade |
+| Brevo | Envio de e-mails de recuperação e criação de senha |
 
-Projeto desenvolvido para demonstrar a implementação de um sistema de comércio eletrônico completo, explorando desenvolvimento full stack, arquitetura de software, persistência relacional, comunicação em tempo real, componentização e regras de negócio.
+As integrações externas utilizam configurações específicas por ambiente. As credenciais sensíveis são mantidas fora do código-fonte.
 
-Os preços, estoques e pagamentos possuem finalidade demonstrativa. O sistema não utiliza uma integração certificada para processamento de pagamentos reais.
+A disponibilização das novas integrações no ambiente de produção depende da configuração das variáveis de ambiente e da atualização do banco de dados.
 
 ---

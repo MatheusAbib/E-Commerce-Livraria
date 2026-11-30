@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../../components/shared/images';
 import { inject } from '@angular/core';
 import { AvaliacaoService } from '../../../services/avaliacao.service';
 import {
@@ -23,7 +24,7 @@ import { ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent } from
 @Component({
   selector: 'app-principal-detalhes-livro',
   standalone: true,
-  imports: [
+  imports: [ImagemDirective, 
     CommonModule,
     FormsModule,
     PaginatorModule,

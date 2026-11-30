@@ -31,6 +31,10 @@ export class AvaliacaoService {
     return fetch(`${environment.apiUrl}/avaliacoes/${id}?clienteId=${clienteId}`, opcoes);
   }
 
+  buscarResumos(opcoes?: RequestInit): Promise<Response> {
+    return fetch(`${environment.apiUrl}/avaliacoes/livro/resumos`, opcoes);
+  }
+
   buscarResumo(livroId: number, opcoes?: RequestInit): Promise<Response> {
     return fetch(`${environment.apiUrl}/avaliacoes/livro/${livroId}/resumo`, opcoes);
   }

@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../../components/shared/images';
 import { TemplateRef } from '@angular/core';
 import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -26,7 +27,7 @@ interface OpcaoDescoberta {
 @Component({
   selector: 'app-principal-descoberta-literaria',
   standalone: true,
-  imports: [CommonModule, BotaoComponent, BotaoIconeComponent, GrupoAcoesComponent],
+  imports: [ImagemDirective, CommonModule, BotaoComponent, BotaoIconeComponent, GrupoAcoesComponent],
   templateUrl: './descoberta-literaria.html',
   styleUrls: ['./descoberta-literaria.css']
 })

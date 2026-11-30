@@ -1,3 +1,4 @@
+import { ImagemDirective } from '../../shared/images';
 import { inject } from '@angular/core';
 import { FavoritoService } from '../../../services/favorito.service';
 import { ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent } from '../../shared/modals';
@@ -16,7 +17,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-favoritos-modal',
   standalone: true,
-  imports: [NotificacaoComponent, EstadoVazioComponent, CarregamentoComponent, CommonModule, BotaoIconeComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent],
+  imports: [ImagemDirective, NotificacaoComponent, EstadoVazioComponent, CarregamentoComponent, CommonModule, BotaoIconeComponent, ModalBaseComponent, ModalCabecalhoComponent, ModalCorpoComponent],
   providers: [MessageService],
   templateUrl: './favoritos-modal.html',
   styleUrls: ['./favoritos-modal.css']

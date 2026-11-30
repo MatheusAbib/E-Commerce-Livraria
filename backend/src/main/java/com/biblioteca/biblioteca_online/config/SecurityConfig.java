@@ -1,8 +1,10 @@
 package com.biblioteca.biblioteca_online.config;
 
+import com.biblioteca.biblioteca_online.service.AutenticacaoRateLimitService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -19,10 +21,14 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Autowired
+    private AutenticacaoRateLimitService rateLimitService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http)
@@ -41,6 +47,11 @@ public class SecurityConfig {
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/clientes/login",
+                    "/api/clientes/google/nonce",
+                    "/api/clientes/google/login",
+                    "/api/clientes/recuperacao-senha/solicitar",
+                    "/api/clientes/recuperacao-senha/validar",
+                    "/api/clientes/recuperacao-senha/redefinir",
                     "/api/clientes"
                 ).permitAll()
                 .requestMatchers(
@@ -93,6 +104,11 @@ public class SecurityConfig {
                 UsernamePasswordAuthenticationFilter.class
             );
 
+        http.addFilterBefore(
+            new AutenticacaoRateLimitFilter(rateLimitService),
+            JwtAuthenticationFilter.class
+        );
+
         return http.build();
     }
 
@@ -115,6 +131,7 @@ public class SecurityConfig {
 
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
+        configuration.setExposedHeaders(Arrays.asList("Retry-After"));
 
         UrlBasedCorsConfigurationSource source =
             new UrlBasedCorsConfigurationSource();

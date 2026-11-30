@@ -77,4 +77,7 @@ public interface LivroRepository extends JpaRepository<Livro, Long>, JpaSpecific
         AND l.autor != ''
         """)
     List<String> findNomesAutores();
+
+    @Query("SELECT l.id, l.estoque, l.ativo FROM Livro l")
+    List<Object[]> buscarDadosEstoqueCatalogo();
 }

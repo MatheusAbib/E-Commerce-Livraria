@@ -295,7 +295,7 @@
     <div class="livro-admin">
       <div class="livro-apresentacao">
   <div class="detalhes-imagem">
-          <img *ngIf="detalhesItem.imagemUrl" [src]="'/uploads/' + detalhesItem.imagemUrl" alt="Capa do livro">
+          <img appImagem *ngIf="detalhesItem.imagemUrl" larguraCapa="800" [capaOriginal]="'/uploads/' + detalhesItem.imagemUrl" alt="Capa do livro">
           <div *ngIf="!detalhesItem.imagemUrl" class="detalhes-sem-imagem">
             <i class="pi pi-book"></i>
             <span>Sem imagem</span>

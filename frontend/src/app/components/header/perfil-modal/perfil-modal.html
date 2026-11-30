@@ -57,9 +57,122 @@
         </div>
         <div appGrupoAcoes class="perfil-actions" alinhamento="inicio" espacamento="var(--acoes-perfil-gap)">
           <button appBotao class="acao-formulario" variante="primario" tamanho="medio" icone="pi pi-pencil" textoCarregando="Carregando..." (click)="editarDados()" [desabilitado]="carregandoEditarPerfil" [carregando]="carregandoEditarPerfil">Editar Dados</button>
-          <button appBotao class="acao-formulario" variante="secundario" tamanho="medio" icone="pi pi-key" (click)="alterarSenha()">Alterar Senha</button>
+          <button
+            *ngIf="usuario?.possuiSenha === true"
+            appBotao
+            class="acao-formulario"
+            variante="secundario"
+            tamanho="medio"
+            icone="pi pi-key"
+            (click)="alterarSenha()">
+            Alterar Senha
+          </button>
+        <button
+          *ngIf="usuario?.googleVinculado === true && usuario?.possuiSenha === false"
+          appBotao
+          class="acao-formulario"
+          variante="secundario"
+          tamanho="medio"
+          icone="pi pi-key"
+          (click)="abrirCriarSenha()">
+          Criar senha
+        </button>
         </div>
         <hr>
+        <div class="perfil-section perfil-metodos-acesso" *ngIf="usuario">
+          <div class="perfil-section-header">
+            <h4><i class="pi pi-shield"></i> Métodos de acesso</h4>
+          </div>
+
+          <div class="perfil-acesso-item">
+            <div class="perfil-acesso-icon">
+              <svg viewBox="0 0 48 48" width="23" height="23" aria-hidden="true">
+                <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>
+                <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5.1c-1.8 1.2-4.2 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
+                <path fill="#FBBC05" d="M12.6 27.9a12 12 0 0 1 0-7.8V14.8H5.8a20 20 0 0 0 0 18.4Z"/>
+                <path fill="#EA4335" d="M24 11.7c3 0 5.7 1 7.8 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 14.8l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4Z"/>
+              </svg>
+            </div>
+
+            <div class="perfil-acesso-content">
+              <strong>Conta Google</strong>
+              <p>
+                {{ usuario.googleVinculado === true
+                  ? (usuario.possuiSenha === false
+                    ? 'Configure uma senha antes de desvincular sua conta Google.'
+                    : 'Entre utilizando sua conta Google.')
+                  : usuario.googleVinculado === false
+                    ? 'Nenhuma conta Google vinculada.'
+                    : 'Estado da vinculação indisponível.' }}
+              </p>
+            </div>
+
+            <div class="perfil-acesso-acoes">
+              <span
+              class="perfil-badge"
+              [class.perfil-badge-primary]="usuario.googleVinculado === true">
+              {{ usuario.googleVinculado === true
+                ? 'Vinculada'
+                : usuario.googleVinculado === false
+                  ? 'Não vinculada'
+                  : 'Indisponível' }}
+            </span>
+
+              <button
+                *ngIf="usuario.googleVinculado === false && usuario.possuiSenha === true"
+                appBotao
+                variante="secundario"
+                tamanho="medio"
+                icone="pi pi-google"
+                [desabilitado]="loading || carregandoVinculacaoGoogle"
+                (click)="abrirVinculacaoGoogle()">
+                Vincular
+              </button>
+
+              <button
+                *ngIf="usuario.googleVinculado === true && usuario.possuiSenha === true"
+                appBotao
+                variante="secundario"
+                tamanho="medio"
+                icone="pi pi-times-circle"
+                class="perfil-btn-desvincular"
+                [desabilitado]="loading || carregandoDesvinculacaoGoogle"
+                (click)="abrirDesvinculacaoGoogle()">
+                Desvincular
+              </button>
+            </div>
+          </div>
+
+          <div class="perfil-acesso-item">
+            <div class="perfil-acesso-icon">
+              <i class="pi pi-key"></i>
+            </div>
+
+            <div class="perfil-acesso-content">
+              <strong>E-mail e senha</strong>
+              <p>
+                {{ usuario.possuiSenha === true
+                  ? 'Entre utilizando seu e-mail e senha.'
+                  : usuario.possuiSenha === false
+                    ? 'Você ainda não possui uma senha cadastrada.'
+                    : 'Estado da senha indisponível.' }}
+              </p>
+            </div>
+
+            <span
+              class="perfil-badge"
+              [class.perfil-badge-primary]="usuario.possuiSenha === true">
+              {{ usuario.possuiSenha === true
+                ? 'Configurada'
+                : usuario.possuiSenha === false
+                  ? 'Não configurada'
+                  : 'Indisponível' }}
+            </span>
+          </div>
+        </div>
+
+        <hr>
+
         <div class="perfil-section">
           <div class="perfil-section-header">
             <h4><i class="pi pi-map-marker"></i> Endereços</h4>
@@ -255,7 +368,29 @@
       </div>
       <div class="field">
         <label for="perfil-usuario-email">E-mail *</label>
-        <input id="perfil-usuario-email" appCampo aparencia="autenticacao" [ngModel]="usuario.email" (ngModelChange)="usuario.email = $event" type="email" placeholder="seu@email.com" class="auth-input">
+        <input
+          id="perfil-usuario-email"
+          appCampo
+          aparencia="autenticacao"
+          [ngModel]="usuario.email"
+          (ngModelChange)="usuario.googleVinculado === false && (usuario.email = $event)"
+          [disabled]="usuario.googleVinculado !== false || carregandoSalvarPerfil"
+          [attr.aria-describedby]="usuario.googleVinculado !== false ? 'perfil-email-vinculado' : null"
+          type="email"
+          placeholder="seu@email.com"
+          class="auth-input">
+
+        <div
+          id="perfil-email-vinculado"
+          class="perfil-email-vinculado"
+          *ngIf="usuario.googleVinculado !== false">
+          <i class="pi pi-lock" aria-hidden="true"></i>
+          <span>
+            {{ usuario.googleVinculado === true
+              ? 'Seu e-mail está vinculado ao Google. Desvincule sua conta para alterá-lo.'
+              : 'Não foi possível verificar o estado da vinculação.' }}
+          </span>
+        </div>
       </div>
           <div class="field">
             <label for="perfil-usuario-cpf">CPF</label>
@@ -329,52 +464,134 @@
       </div>
     </app-modal-rodape>
   </app-modal-base>
-<app-modal-base [visivel]="displayAlterarSenha" largura="420px" alturaMaxima="90vh" rotulo="Alterar Senha" (fechar)="displayAlterarSenha = false">
-  
-  
-    
-    <app-modal-cabecalho titulo="Alterar Senha" icone="pi pi-key" (fechar)="displayAlterarSenha = false"></app-modal-cabecalho>
-    <app-modal-corpo rolagemInterna>
-      <div class="field">
-        <label for="nova-senha-input">Nova senha *</label>
-        <app-campo-senha
-          campoId="nova-senha-input"
-          rotulo="Nova senha"
-          aparencia="autenticacao"
-          autocomplete="new-password"
-          obrigatorio
-          
-          [(ngModel)]="novaSenha"
-          placeholder="Digite a nova senha" [disabled]="carregandoSalvarSenha">
-        </app-campo-senha>
-      </div>
-      <div class="field">
-        <label for="confirmar-senha-input">Confirmar senha *</label>
-        <app-campo-senha
-          campoId="confirmar-senha-input"
-          rotulo="Confirmar senha"
-          aparencia="autenticacao"
-          autocomplete="new-password"
-          obrigatorio
-          [invalido]="!!confirmarSenha && novaSenha !== confirmarSenha" [descricaoId]="confirmarSenha ? 'perfil-senha-validacao' : ''"
-          [(ngModel)]="confirmarSenha"
-          placeholder="Confirme a nova senha" [disabled]="carregandoSalvarSenha">
-        </app-campo-senha>
-        <app-mensagem-validacao
-          mensagemId="perfil-senha-validacao"
-          [tipo]="novaSenha === confirmarSenha ? 'sucesso' : 'erro'"
-          [visivel]="!!confirmarSenha"
-          [mensagem]="novaSenha === confirmarSenha ? 'As senhas coincidem.' : 'As senhas não conferem.'">
-        </app-mensagem-validacao>
-      </div>
-    </app-modal-corpo>
-    <app-modal-rodape separador>
-      <div appGrupoAcoes class="modal-actions" largurasIguais espacamento="var(--acoes-modal-gap)">
-        <button appBotao class="acao-formulario" variante="secundario" tamanho="medio" icone="pi pi-times" (click)="displayAlterarSenha = false">Cancelar</button>
-        <button appBotao class="acao-formulario" variante="primario" tamanho="medio" icone="pi pi-save" textoCarregando="Alterando..." (click)="salvarSenha()" [desabilitado]="carregandoSalvarSenha" [carregando]="carregandoSalvarSenha">Alterar</button>
-      </div>
-    </app-modal-rodape>
-  </app-modal-base>
+<app-modal-base
+  [visivel]="displayAlterarSenha"
+  largura="420px"
+  alturaMaxima="90vh"
+  rotulo="Alterar Senha"
+  [fecharAoClicarFora]="!carregandoSalvarSenha"
+  [fecharComEscape]="!carregandoSalvarSenha"
+  [bloqueado]="carregandoSalvarSenha"
+  (fechar)="fecharAlteracaoSenha()">
+
+  <app-modal-cabecalho
+    titulo="Alterar Senha"
+    icone="pi pi-key"
+    [desabilitarFechar]="carregandoSalvarSenha"
+    (fechar)="fecharAlteracaoSenha()">
+  </app-modal-cabecalho>
+
+  <app-modal-corpo rolagemInterna>
+
+    <div class="field">
+      <label for="senha-atual-input">Senha atual *</label>
+
+      <app-campo-senha
+        campoId="senha-atual-input"
+        rotulo="Senha atual"
+        aparencia="autenticacao"
+        autocomplete="current-password"
+        obrigatorio
+        [(ngModel)]="senhaAtual"
+        placeholder="Informe sua senha atual"
+        [disabled]="carregandoSalvarSenha">
+      </app-campo-senha>
+    </div>
+
+    <div class="field">
+      <label for="nova-senha-input">Nova senha *</label>
+
+      <app-campo-senha
+        campoId="nova-senha-input"
+        rotulo="Nova senha"
+        aparencia="autenticacao"
+        autocomplete="new-password"
+        obrigatorio
+        [(ngModel)]="novaSenha"
+        placeholder="Digite a nova senha"
+        [disabled]="carregandoSalvarSenha">
+      </app-campo-senha>
+
+      <app-forca-senha
+        [nivel]="nivelNovaSenha"
+        [nivelMaximo]="5"
+        [requisitos]="requisitosNovaSenha"
+        [visivel]="!!novaSenha">
+      </app-forca-senha>
+
+      <app-mensagem-validacao
+        tipo="erro"
+        [visivel]="!novaSenhaDentroDoLimite"
+        mensagem="A senha ultrapassa o tamanho máximo permitido.">
+      </app-mensagem-validacao>
+
+      <app-mensagem-validacao
+        tipo="erro"
+        [visivel]="!!novaSenha && !!senhaAtual && novaSenha === senhaAtual"
+        mensagem="A nova senha deve ser diferente da senha atual.">
+      </app-mensagem-validacao>
+    </div>
+
+    <div class="field">
+      <label for="confirmar-senha-input">Confirmar senha *</label>
+
+      <app-campo-senha
+        campoId="confirmar-senha-input"
+        rotulo="Confirmar senha"
+        aparencia="autenticacao"
+        autocomplete="new-password"
+        obrigatorio
+        [(ngModel)]="confirmarSenha"
+        placeholder="Confirme a nova senha"
+        [invalido]="!!confirmarSenha && novaSenha !== confirmarSenha"
+        [descricaoId]="confirmarSenha ? 'perfil-senha-validacao' : ''"
+        [disabled]="carregandoSalvarSenha">
+      </app-campo-senha>
+
+      <app-mensagem-validacao
+        mensagemId="perfil-senha-validacao"
+        [tipo]="novaSenha === confirmarSenha ? 'sucesso' : 'erro'"
+        [visivel]="!!confirmarSenha"
+        [mensagem]="novaSenha === confirmarSenha ? 'As senhas coincidem.' : 'As senhas não conferem.'">
+      </app-mensagem-validacao>
+    </div>
+
+  </app-modal-corpo>
+
+  <app-modal-rodape separador>
+    <div
+      appGrupoAcoes
+      class="modal-actions"
+      largurasIguais
+      espacamento="var(--acoes-modal-gap)">
+
+      <button
+        appBotao
+        class="acao-formulario"
+        variante="secundario"
+        tamanho="medio"
+        icone="pi pi-times"
+        [desabilitado]="carregandoSalvarSenha"
+        (click)="fecharAlteracaoSenha()">
+        Cancelar
+      </button>
+
+      <button
+        appBotao
+        class="acao-formulario"
+        variante="primario"
+        tamanho="medio"
+        icone="pi pi-save"
+        textoCarregando="Alterando..."
+        [desabilitado]="!podeAlterarSenha"
+        [carregando]="carregandoSalvarSenha"
+        (click)="salvarSenha()">
+        Alterar
+      </button>
+
+    </div>
+  </app-modal-rodape>
+</app-modal-base>
 <app-modal-confirmacao
   [visivel]="displayConfirmarExclusao"
   titulo="Confirmar Exclusão"
@@ -397,3 +614,114 @@
 
 
 
+
+
+<app-vinculacao-google
+  *ngIf="displayVincularGoogle"
+  origem="perfil"
+  [email]="usuario?.email || ''"
+  [processando]="carregandoVinculacaoGoogle"
+  (confirmar)="confirmarVinculacaoGoogle($event)"
+  (cancelar)="fecharVinculacaoGoogle()"
+  (erro)="tratarErroVinculacaoGoogle($event)">
+</app-vinculacao-google>
+
+<app-modal-base
+  [visivel]="displayDesvincularGoogle"
+  largura="440px"
+  alturaMaxima="90vh"
+  rotulo="Desvincular conta Google"
+  [fecharAoClicarFora]="!carregandoDesvinculacaoGoogle"
+  [fecharComEscape]="!carregandoDesvinculacaoGoogle"
+  [bloqueado]="carregandoDesvinculacaoGoogle"
+  (fechar)="fecharDesvinculacaoGoogle()">
+
+  <app-modal-cabecalho
+    titulo="Desvincular conta Google"
+    icone="pi pi-times-circle"
+    [desabilitarFechar]="carregandoDesvinculacaoGoogle"
+    (fechar)="fecharDesvinculacaoGoogle()">
+  </app-modal-cabecalho>
+
+  <app-modal-corpo rolagemInterna>
+    <div class="perfil-desvinculacao-conteudo">
+
+      <div class="perfil-desvinculacao-aviso">
+        <i class="pi pi-exclamation-triangle"></i>
+        <div>
+          <strong>Desvinculação da conta</strong>
+          <p>
+            Você deixará de utilizar o Google como método de acesso.
+            Seu cadastro e seus dados serão preservados.
+          </p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="perfil-desvinculacao-senha">
+          Senha atual *
+        </label>
+
+        <app-campo-senha
+          campoId="perfil-desvinculacao-senha"
+          rotulo="Senha atual"
+          aparencia="autenticacao"
+          autocomplete="current-password"
+          placeholder="Informe sua senha atual"
+          obrigatorio
+          [(ngModel)]="senhaDesvinculacaoGoogle"
+          [disabled]="carregandoDesvinculacaoGoogle">
+        </app-campo-senha>
+      </div>
+
+      <div class="perfil-desvinculacao-info">
+        <i class="pi pi-shield"></i>
+        <span>
+          Após desvincular, utilize seu e-mail e senha para entrar na Livraria.
+        </span>
+      </div>
+
+    </div>
+  </app-modal-corpo>
+
+  <app-modal-rodape separador>
+    <div
+      appGrupoAcoes
+      class="modal-actions"
+      largurasIguais
+      espacamento="var(--acoes-modal-gap)">
+
+      <button
+        appBotao
+        class="acao-formulario"
+        variante="secundario"
+        tamanho="medio"
+        icone="pi pi-times"
+        [desabilitado]="carregandoDesvinculacaoGoogle"
+        (click)="fecharDesvinculacaoGoogle()">
+        Cancelar
+      </button>
+
+      <button
+        appBotao
+        class="acao-formulario"
+        variante="perigo"
+        tamanho="medio"
+        icone="pi pi-times-circle"
+        textoCarregando="Desvinculando..."
+        [carregando]="carregandoDesvinculacaoGoogle"
+        [desabilitado]="carregandoDesvinculacaoGoogle || !senhaDesvinculacaoGoogle.trim()"
+        (click)="confirmarDesvinculacaoGoogle()">
+        Desvincular
+      </button>
+
+    </div>
+  </app-modal-rodape>
+</app-modal-base>
+
+<app-recuperacao-senha
+  *ngIf="displayCriarSenha"
+  modo="criar"
+  [emailInicial]="usuario?.email || ''"
+  (cancelar)="fecharCriarSenha()">
+</app-recuperacao-senha>

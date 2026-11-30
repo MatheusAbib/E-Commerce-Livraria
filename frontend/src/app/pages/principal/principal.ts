@@ -123,7 +123,11 @@ export class Principal implements OnInit, OnDestroy {
       this.quantidadesReservadas.clear();
       void this.atualizarEstoqueCatalogo();
     }));
-    this.intervaloEstoque = setInterval(() => void this.atualizarEstoqueCatalogo(), 10000);
+    this.intervaloEstoque = setInterval(() => {
+      if (!document.hidden) {
+        void this.atualizarEstoqueCatalogo();
+      }
+    }, 10000);
     this.carregarLivros();
     this.carregarMaisVendidos();
     const user = JSON.parse(localStorage.getItem('clienteLogado') || 'null');
@@ -266,7 +270,7 @@ async carregarLivros(): Promise<void> {
       const response = await this.livroService.listar();
       this.livros = await response.json();
       this.filteredLivros = [...this.livros];
-      await this.carregarAvaliacoesDosLivros();
+      void this.carregarAvaliacoesDosLivros();
       this.totalRecords = this.filteredLivros.length;
       this.carregarCategorias();
     } catch (error) {
@@ -276,15 +280,35 @@ async carregarLivros(): Promise<void> {
     }
   }
   async carregarAvaliacoesDosLivros(): Promise<void> {
-    for (const livro of this.livros) {
-      try {
-        const response = await this.avaliacaoService.buscarResumo(livro.id);
-        if (response.ok) {
-          livro.avaliacao = await response.json();
-        }
-      } catch (error) {
-        console.error('Erro ao buscar avaliação do livro:', error);
+    try {
+      const response = await this.avaliacaoService.buscarResumos();
+
+      if (!response.ok) {
+        throw new Error('Erro ao carregar avaliações');
       }
+
+      const resumos = await response.json();
+
+      if (this.destruido) return;
+
+      for (const livro of [...this.livros, ...this.maisVendidos, this.selectedLivro]) {
+        if (!livro) continue;
+
+        livro.avaliacao = resumos[livro.id] ?? {
+          media: 0,
+          totalAvaliacoes: 0,
+          notaMaxima: null,
+          notaMinima: null
+        };
+      }
+
+      if (this.filtros.avaliacao || this.filtros.ordenacao === 'avaliacao') {
+        await this.aplicarFiltros();
+      }
+
+      this.cdr.markForCheck();
+    } catch (error) {
+      console.error('Erro ao carregar avaliações:', error);
     }
   }
   formatarNota(nota: number): string {
@@ -343,9 +367,7 @@ async aplicarFiltros(): Promise<void> {
   if (this.carregandoFiltro) return;
 
   this.carregandoFiltro = true;
-  this.loading = true;
 
-  const inicio = Date.now();
 
   this.filteredLivros = this.livros.filter(l => {
     let match = true;
@@ -377,22 +399,15 @@ async aplicarFiltros(): Promise<void> {
 
   this.rolarParaCatalogo();
 
-  const decorrido = Date.now() - inicio;
-  const restante = Math.max(0, 500 - decorrido);
 
-  setTimeout(() => {
-    this.loading = false;
-    this.carregandoFiltro = false;
+  this.carregandoFiltro = false;
     this.cdr.detectChanges();
-  }, restante);
 }
 async limparFiltros(): Promise<void> {
   if (this.carregandoLimpar) return;
 
   this.carregandoLimpar = true;
-  this.loading = true;
 
-  const inicio = Date.now();
 
   this.filtros = {
     titulo: '',
@@ -410,26 +425,17 @@ async limparFiltros(): Promise<void> {
 
   this.rolarParaCatalogo();
 
-  const decorrido = Date.now() - inicio;
-  const restante = Math.max(0, 500 - decorrido);
 
-  setTimeout(() => {
-    this.loading = false;
-    this.carregandoLimpar = false;
+  this.carregandoLimpar = false;
     this.cdr.detectChanges();
-  }, restante);
 }
 onPageChange(event: any): void {
-  this.loading = true;
   this.first = event.first;
   this.rows = event.rows;
 
   this.rolarParaCatalogo();
 
-  setTimeout(() => {
-    this.loading = false;
-    this.cdr.detectChanges();
-  }, 300);
+  this.cdr.detectChanges();
 }
   get livrosPaginados(): any[] {
     return this.filteredLivros.slice(this.first, this.first + this.rows);
@@ -598,7 +604,7 @@ async favoritar(livroId: number): Promise<void> {
     if (this.atualizandoEstoque || this.destruido || !this.livros.length) return;
     this.atualizandoEstoque = true;
     try {
-      const response = await this.livroService.listar({cache:'no-store'});
+      const response = await this.livroService.listarEstoqueCatalogo({cache:'no-store'});
       if (!response.ok) return;
       const dados: any[] = await response.json();
       if (this.destruido) return;
