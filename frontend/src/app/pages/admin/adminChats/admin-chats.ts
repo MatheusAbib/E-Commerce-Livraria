@@ -279,11 +279,11 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   getStatusLabel(status: string): string {
     const labels: any = {
       'EM_PROCESSAMENTO': 'Em Processamento',
-      'EM_TRANSITO': 'Em Trânsito',
+      'EM_TRANSITO': 'Em TrÃ¢nsito',
       'ENTREGUE': 'Entregue',
-      'DEVOLUCAO': 'Devolução Solicitada',
-      'AUTORIZADO_DEVOLUCAO': 'Devolução Autorizada',
-      'ENVIADO_DEVOLUCAO': 'Devolução Enviada',
+      'DEVOLUCAO': 'DevoluÃ§Ã£o Solicitada',
+      'AUTORIZADO_DEVOLUCAO': 'DevoluÃ§Ã£o Autorizada',
+      'ENVIADO_DEVOLUCAO': 'DevoluÃ§Ã£o Enviada',
       'DEVOLVIDO': 'Devolvido',
       'CANCELADO': 'Cancelado'
     };
@@ -393,6 +393,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
 
       if (response.ok && this.podeConsultar()) {
         this.novaMensagemChatAdmin = '';
+        if (this.podeConsultar()) this.cdr.detectChanges();
         await this.carregarMensagensChatAdmin(this.chatAdminPedido.id);
       } else {
         const error = await response.json();

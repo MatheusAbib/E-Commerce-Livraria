@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
@@ -41,12 +42,12 @@ public class Pedido {
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     @Builder.Default
-    private List<ItemPedido> itens = new ArrayList<>();
+    private java.util.Set<ItemPedido> itens = new java.util.LinkedHashSet<>();
 
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnoreProperties({"pedido", "cartao"})
     @Builder.Default
-    private List<PagamentoPedido> pagamentos = new ArrayList<>();
+    private java.util.Set<PagamentoPedido> pagamentos = new java.util.LinkedHashSet<>();
 
     @Column(name = "valor_subtotal", nullable = false, precision = 10, scale = 2)
     @Builder.Default

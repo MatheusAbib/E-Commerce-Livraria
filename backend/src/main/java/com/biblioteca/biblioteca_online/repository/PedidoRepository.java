@@ -6,6 +6,7 @@ import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,28 +18,14 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     List<Pedido> findByClienteId(Long clienteId);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-        SELECT p FROM Pedido p
-        WHERE p.id = :id
-        """)
-    Optional<Pedido> buscarPorIdComBloqueio(
-        @Param("id") Long id
-    );
-
-    @Query("""
-        SELECT DISTINCT p FROM Pedido p
-        LEFT JOIN FETCH p.itens i
-        LEFT JOIN FETCH i.livro
-        LEFT JOIN FETCH p.pagamentos
-        LEFT JOIN FETCH p.cartao
-        LEFT JOIN FETCH p.enderecoEntrega
-        WHERE p.cliente.id = :clienteId
-        ORDER BY p.dataPedido DESC
-        """)
+    @Query("SELECT DISTINCT p FROM Pedido p WHERE p.cliente.id = :clienteId ORDER BY p.dataPedido DESC")
     List<Pedido> findPedidosPorClienteOrdenadosPorData(
         @Param("clienteId") Long clienteId
     );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Pedido p WHERE p.id = :id")
+    Optional<Pedido> buscarPorIdComBloqueio(@Param("id") Long id);
 
     @Transactional
     void deleteByCliente(Cliente cliente);

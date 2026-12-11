@@ -76,8 +76,12 @@ public class ChatController {
     }
 
     @GetMapping("/admin/{pedidoId}")
-    public ResponseEntity<List<MensagemChat>> getMensagensAdmin(@PathVariable Long pedidoId) {
-        return ResponseEntity.ok(chatService.buscarMensagensPorPedido(pedidoId));
+    public ResponseEntity<List<com.biblioteca.biblioteca_online.dto.MensagemChatDTO>> getMensagensAdmin(@PathVariable Long pedidoId) {
+        List<com.biblioteca.biblioteca_online.dto.MensagemChatDTO> mensagens = chatService.buscarMensagensPorPedido(pedidoId)
+            .stream()
+            .map(com.biblioteca.biblioteca_online.dto.MensagemChatDTO::from)
+            .toList();
+        return ResponseEntity.ok(mensagens);
     }
 
     @GetMapping("/admin/conversas")
