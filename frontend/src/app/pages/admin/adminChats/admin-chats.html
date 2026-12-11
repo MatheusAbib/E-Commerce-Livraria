@@ -72,7 +72,7 @@
               <app-carregamento texto="Carregando conversas..." modelo="aneis"></app-carregamento>
             </div>
 
-            <div *ngIf="!loading && conversasFiltradas.length === 0" class="empty-state"><app-estado-vazio icone="pi pi-inbox" titulo="Nenhuma conversa" descricao="Ainda nÃ£o hÃ¡ mensagens de clientes"></app-estado-vazio></div>
+            <div *ngIf="!loading && conversasFiltradas.length === 0" class="empty-state"><app-estado-vazio icone="pi pi-inbox" titulo="Nenhuma conversa" descricao="Ainda não há mensagens de clientes"></app-estado-vazio></div>
 
         <div *ngFor="let item of conversasFiltradas" class="conversa-item"
              [class.ativa]="chatAdminPedido?.id === item.pedidoId"
@@ -195,7 +195,7 @@
                 <span class="message-time-admin-page">{{ msg.dataEnvio | date:'HH:mm' }}</span>
               </div>
               <div class="message-author-admin-page">
-                {{ msg.doAdmin ? 'VocÃª' : msg.cliente?.nome || 'Cliente' }}
+                {{ msg.doAdmin ? 'Você' : msg.cliente?.nome || 'Cliente' }}
               </div>
             </div>
           </div>
@@ -205,7 +205,6 @@
               <input appCampo aparencia="administrativo"
                 type="text"
                 #inputMensagem
-
                 [(ngModel)]="novaMensagemChatAdmin"
                 placeholder="Digite sua mensagem..."
                 (keyup.enter)="enviarMensagemChatAdmin(inputMensagem)"
@@ -217,7 +216,7 @@
                 tamanho="grande"
                 icone="pi pi-send"
                 rotulo="Enviar mensagem"
-                [desabilitado]="!novaMensagemChatAdmin.trim()"
+                [desabilitado]="!novaMensagemChatAdmin?.trim()"
                 (click)="enviarMensagemChatAdmin(inputMensagem)">
               </button>
             </div>

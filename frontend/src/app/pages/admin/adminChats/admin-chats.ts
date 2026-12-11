@@ -18,7 +18,6 @@ import { AuthService } from '../../../services/auth';
 import { AdminSidebarComponent } from '../../../components/admin-sidebar/admin-sidebar';
 import { ActivatedRoute } from '@angular/router';
 
-
 @Component({
   selector: 'app-admin-chats',
   standalone: true,
@@ -29,7 +28,6 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class AdminChatsComponent implements OnInit, OnDestroy {
   private readonly chatApiService = inject(ChatApiService);
-
   private readonly pedidoService = inject(PedidoService);
 
   @ViewChild('chatAdminMessagesPage') chatAdminMessagesPage!: ElementRef;
@@ -106,6 +104,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
     this.pararConsultas();
     this.subscriptions.unsubscribe();
   }
+
   async carregarConversas(): Promise<void> {
     this.loading = true;
     if (this.podeConsultar()) this.cdr.detectChanges();
@@ -279,11 +278,11 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   getStatusLabel(status: string): string {
     const labels: any = {
       'EM_PROCESSAMENTO': 'Em Processamento',
-      'EM_TRANSITO': 'Em TrÃƒÂ¢nsito',
+      'EM_TRANSITO': 'Em Trânsito',
       'ENTREGUE': 'Entregue',
-      'DEVOLUCAO': 'DevoluÃƒÂ§ÃƒÂ£o Solicitada',
-      'AUTORIZADO_DEVOLUCAO': 'DevoluÃƒÂ§ÃƒÂ£o Autorizada',
-      'ENVIADO_DEVOLUCAO': 'DevoluÃƒÂ§ÃƒÂ£o Enviada',
+      'DEVOLUCAO': 'Devolução Solicitada',
+      'AUTORIZADO_DEVOLUCAO': 'Devolução Autorizada',
+      'ENVIADO_DEVOLUCAO': 'Devolução Enviada',
       'DEVOLVIDO': 'Devolvido',
       'CANCELADO': 'Cancelado'
     };
@@ -378,7 +377,14 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   }
 
   async enviarMensagemChatAdmin(inputElement?: HTMLInputElement): Promise<void> {
-    if (!this.novaMensagemChatAdmin.trim() || !this.chatAdminPedido) return;
+    if (!this.novaMensagemChatAdmin?.trim() || !this.chatAdminPedido) return;
+
+    const textoEnviado = this.novaMensagemChatAdmin;
+
+    // Limpa o campo na hora, independente do backend
+    this.novaMensagemChatAdmin = '';
+    if (inputElement) inputElement.value = '';
+    if (this.podeConsultar()) this.cdr.detectChanges();
 
     try {
       const token = this.authService.getToken();
@@ -388,13 +394,10 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + token
         },
-        body: JSON.stringify({ mensagem: this.novaMensagemChatAdmin })
+        body: JSON.stringify({ mensagem: textoEnviado })
       });
 
       if (response.ok && this.podeConsultar()) {
-        this.novaMensagemChatAdmin = '';
-        if (inputElement) inputElement.value = '';
-        if (this.podeConsultar()) this.cdr.detectChanges();
         await this.carregarMensagensChatAdmin(this.chatAdminPedido.id);
       } else {
         const error = await response.json();
@@ -403,9 +406,14 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
           summary: 'Erro',
           detail: error.mensagem || 'Erro ao enviar mensagem'
         });
+        // Se falhou, devolve o texto pro campo
+        this.novaMensagemChatAdmin = textoEnviado;
+        if (this.podeConsultar()) this.cdr.detectChanges();
       }
     } catch (error) {
       console.error('Erro ao enviar mensagem:', error);
+      this.novaMensagemChatAdmin = textoEnviado;
+      if (this.podeConsultar()) this.cdr.detectChanges();
     }
   }
 
