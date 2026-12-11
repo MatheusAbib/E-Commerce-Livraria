@@ -26,7 +26,16 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
         @Param("id") Long id
     );
 
-    @Query("SELECT p FROM Pedido p WHERE p.cliente.id = :clienteId ORDER BY p.dataPedido DESC")
+    @Query("""
+        SELECT DISTINCT p FROM Pedido p
+        LEFT JOIN FETCH p.itens i
+        LEFT JOIN FETCH i.livro
+        LEFT JOIN FETCH p.pagamentos
+        LEFT JOIN FETCH p.cartao
+        LEFT JOIN FETCH p.enderecoEntrega
+        WHERE p.cliente.id = :clienteId
+        ORDER BY p.dataPedido DESC
+        """)
     List<Pedido> findPedidosPorClienteOrdenadosPorData(
         @Param("clienteId") Long clienteId
     );
