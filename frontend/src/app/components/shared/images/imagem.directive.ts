@@ -56,12 +56,7 @@ export class ImagemDirective implements AfterViewInit, OnChanges {
     this.versaoOtimizada = '';
 
     if (correspondencia) {
-      const largura = ['160', '400', '800'].includes(this.larguraCapa)
-        ? this.larguraCapa
-        : '400';
-
-      const semExtensao = correspondencia[1].replace(/\.(webp|jpg|jpeg|png)$/i, '');
-      this.versaoOtimizada = `${baseUrl}/uploads/capas-otimizadas/${largura}/${semExtensao}.webp`;
+      this.versaoOtimizada = '';
     }
 
     const destinoOriginal = correspondencia ? `${baseUrl}${original}` : original;
