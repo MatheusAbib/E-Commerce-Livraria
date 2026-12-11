@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 public class CarteiraService {
 
     private final CarteiraRepository carteiraRepository;
+    private final com.biblioteca.biblioteca_online.repository.ClienteRepository clienteRepository;
 
     @Transactional
     public Carteira criarParaCliente(Cliente cliente) {
@@ -35,7 +36,13 @@ public class CarteiraService {
 
     public Carteira buscarPorCliente(Long clienteId) {
         return carteiraRepository.findByClienteId(clienteId)
-                .orElseThrow(() -> new IllegalArgumentException("Carteira não encontrada para o cliente " + clienteId));
+                .orElseGet(() -> carteiraRepository.save(Carteira.builder()
+                        .cliente(clienteRepository.getReferenceById(clienteId))
+                        .saldo(BigDecimal.ZERO)
+                        .cashbackAcumulado(BigDecimal.ZERO)
+                        .totalGasto(BigDecimal.ZERO)
+                        .ativa(true)
+                        .build()));
     }
 
     @Transactional

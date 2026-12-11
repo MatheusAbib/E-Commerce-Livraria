@@ -5,10 +5,10 @@ import {
   HostListener,
   Input,
   OnChanges,
-
   Renderer2,
   SimpleChanges
 } from '@angular/core';
+import { environment } from '../../../../environments/environment';
 
 @Directive({
   selector: 'img[appImagem]',
@@ -50,6 +50,7 @@ export class ImagemDirective implements AfterViewInit, OnChanges {
   private definirCapa(): void {
     const original = this.capaOriginal || this.imagemAlternativa;
     const correspondencia = original.match(/^\/uploads\/([^/?#]+)$/);
+    const baseUrl = environment.apiUrl.replace(/\/api$/, '');
 
     this.usandoAlternativa = false;
     this.versaoOtimizada = '';
@@ -59,11 +60,12 @@ export class ImagemDirective implements AfterViewInit, OnChanges {
         ? this.larguraCapa
         : '400';
 
-      this.versaoOtimizada =
-        `/uploads/capas-otimizadas/${largura}/${correspondencia[1]}.webp`;
+      const semExtensao = correspondencia[1].replace(/\.(webp|jpg|jpeg|png)$/i, '');
+      this.versaoOtimizada = `${baseUrl}/uploads/capas-otimizadas/${largura}/${semExtensao}.webp`;
     }
 
-    const destino = this.versaoOtimizada || original;
+    const destinoOriginal = correspondencia ? `${baseUrl}${original}` : original;
+    const destino = this.versaoOtimizada || destinoOriginal;
 
     this.origem = destino;
 
@@ -112,8 +114,12 @@ export class ImagemDirective implements AfterViewInit, OnChanges {
       origem === this.versaoOtimizada &&
       this.capaOriginal
     ) {
-      this.origem = this.capaOriginal;
-      this.renderer.setAttribute(this.imagem, 'src', this.capaOriginal);
+      const baseUrl = environment.apiUrl.replace(/\/api$/, '');
+      const originalAbs = this.capaOriginal.startsWith('/uploads/')
+        ? `${baseUrl}${this.capaOriginal}`
+        : this.capaOriginal;
+      this.origem = originalAbs;
+      this.renderer.setAttribute(this.imagem, 'src', originalAbs);
       return;
     }
 

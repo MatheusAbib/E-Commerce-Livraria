@@ -57,9 +57,9 @@ public class CarrinhoService {
     }
 
     public CarrinhoResponseDTO obterCarrinho() {
-        Cliente cliente = obterClienteAutenticadoComBloqueio();
+        Cliente cliente = obterClienteAutenticadoSemBloqueio();
 
-        Carrinho carrinho = buscarCarrinhoComBloqueio(cliente.getId());
+        Carrinho carrinho = carrinhoRepository.findByClienteId(cliente.getId()).orElse(null);
 
         Instant agora = Instant.now();
 
@@ -163,7 +163,7 @@ public class CarrinhoService {
         if (livroId == null || dto == null) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "Dados do item inválidos."
+                "Dados do item invÃ¡lidos."
             );
         }
 
@@ -193,7 +193,7 @@ public class CarrinhoService {
         if (item == null) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
-                "Livro não encontrado no carrinho."
+                "Livro nÃ£o encontrado no carrinho."
             );
         }
 
@@ -253,7 +253,7 @@ public class CarrinhoService {
         if (item == null) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
-                "Livro não encontrado no carrinho."
+                "Livro nÃ£o encontrado no carrinho."
             );
         }
 
@@ -332,7 +332,7 @@ public class CarrinhoService {
         if (!Objects.equals(cliente.getId(), clienteId)) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
-                "Você não tem permissão para utilizar este carrinho."
+                "VocÃª nÃ£o tem permissÃ£o para utilizar este carrinho."
             );
         }
 
@@ -358,7 +358,7 @@ public class CarrinhoService {
         if (carrinho.estaVazio()) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "O carrinho está vazio."
+                "O carrinho estÃ¡ vazio."
             );
         }
 
@@ -378,14 +378,14 @@ public class CarrinhoService {
         if (carrinho == null || carrinho.getId() == null) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "Carrinho inválido."
+                "Carrinho invÃ¡lido."
             );
         }
 
         excluirCarrinho(carrinho);
     }
 
-    private Cliente obterClienteAutenticadoComBloqueio() {
+    private Cliente obterClienteAutenticadoSemBloqueio() {
         String email = pedidoAccessService.obterEmailAutenticado();
 
         Cliente cliente = clienteRepository
@@ -395,17 +395,37 @@ public class CarrinhoService {
                 "Cliente não encontrado."
             ));
 
+        if (!cliente.isAtivo()) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Sua conta está inativa."
+            );
+        }
+
+        return cliente;
+    }
+
+    private Cliente obterClienteAutenticadoComBloqueio() {
+        String email = pedidoAccessService.obterEmailAutenticado();
+
+        Cliente cliente = clienteRepository
+            .findByEmailIgnoreCase(email)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Cliente nÃ£o encontrado."
+            ));
+
         Cliente clienteBloqueado = clienteRepository
             .buscarPorIdComBloqueio(cliente.getId())
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.UNAUTHORIZED,
-                "Cliente não encontrado."
+                "Cliente nÃ£o encontrado."
             ));
 
         if (!clienteBloqueado.isAtivo()) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
-                "Sua conta está inativa."
+                "Sua conta estÃ¡ inativa."
             );
         }
 
@@ -443,7 +463,7 @@ public class CarrinhoService {
         if (quantidade > LIMITE_QUANTIDADE_POR_LIVRO) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "O limite é de "
+                "O limite Ã© de "
                     + LIMITE_QUANTIDADE_POR_LIVRO
                     + " unidades por livro."
             );
@@ -458,7 +478,7 @@ public class CarrinhoService {
         if (carrinho == null) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "O carrinho não está mais disponível."
+                "O carrinho nÃ£o estÃ¡ mais disponÃ­vel."
             );
         }
 
@@ -467,7 +487,7 @@ public class CarrinhoService {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "O carrinho foi alterado. Atualize a página."
+                "O carrinho foi alterado. Atualize a pÃ¡gina."
             );
         }
 
@@ -476,7 +496,7 @@ public class CarrinhoService {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "O carrinho está desatualizado. Atualize a página."
+                "O carrinho estÃ¡ desatualizado. Atualize a pÃ¡gina."
             );
         }
     }

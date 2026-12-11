@@ -148,7 +148,7 @@ public ResponseEntity<List<PedidoResponseDTO>> listarPedidosPorCliente(
                     null,
                     pedidoDTO.getValorSubtotal()
             );
-            return ResponseEntity.ok(pedido);
+            return ResponseEntity.ok(PedidoResponseDTO.from(pedido));
         } catch (ResponseStatusException e) {
             return ResponseEntity.status(e.getStatusCode()).body(Map.of("mensagem", e.getReason() == null ? "Não foi possível finalizar o pedido" : e.getReason(), "status", "erro"));
         } catch (Exception e) {
