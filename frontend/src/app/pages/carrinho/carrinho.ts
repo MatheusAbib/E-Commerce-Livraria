@@ -78,7 +78,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
   get opcoesCartoesCheckout() {
     return this.cartoesNaoSelecionados.map(cartao => ({
-      rotulo: `${cartao.bandeira} ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ ${cartao.numero.slice(-4)}`,
+      rotulo: `${cartao.bandeira} ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ ${cartao.numero.slice(-4)}`,
       valor: cartao
     }));
   }
@@ -149,25 +149,25 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
   estadosBrasil = [
 
-    { sigla: 'AC', nome: 'Acre' }, { sigla: 'AL', nome: 'Alagoas' }, { sigla: 'AP', nome: 'AmapÃƒÆ’Ã‚Â¡' },
+    { sigla: 'AC', nome: 'Acre' }, { sigla: 'AL', nome: 'Alagoas' }, { sigla: 'AP', nome: 'AmapÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡' },
 
-    { sigla: 'AM', nome: 'Amazonas' }, { sigla: 'BA', nome: 'Bahia' }, { sigla: 'CE', nome: 'CearÃƒÆ’Ã‚Â¡' },
+    { sigla: 'AM', nome: 'Amazonas' }, { sigla: 'BA', nome: 'Bahia' }, { sigla: 'CE', nome: 'CearÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡' },
 
-    { sigla: 'DF', nome: 'Distrito Federal' }, { sigla: 'ES', nome: 'EspÃƒÆ’Ã‚Â­rito Santo' },
+    { sigla: 'DF', nome: 'Distrito Federal' }, { sigla: 'ES', nome: 'EspÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­rito Santo' },
 
-    { sigla: 'GO', nome: 'GoiÃƒÆ’Ã‚Â¡s' }, { sigla: 'MA', nome: 'MaranhÃƒÆ’Ã‚Â£o' }, { sigla: 'MT', nome: 'Mato Grosso' },
+    { sigla: 'GO', nome: 'GoiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡s' }, { sigla: 'MA', nome: 'MaranhÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o' }, { sigla: 'MT', nome: 'Mato Grosso' },
 
     { sigla: 'MS', nome: 'Mato Grosso do Sul' }, { sigla: 'MG', nome: 'Minas Gerais' },
 
-    { sigla: 'PA', nome: 'ParÃƒÆ’Ã‚Â¡' }, { sigla: 'PB', nome: 'ParaÃƒÆ’Ã‚Â­ba' }, { sigla: 'PR', nome: 'ParanÃƒÆ’Ã‚Â¡' },
+    { sigla: 'PA', nome: 'ParÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡' }, { sigla: 'PB', nome: 'ParaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­ba' }, { sigla: 'PR', nome: 'ParanÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡' },
 
-    { sigla: 'PE', nome: 'Pernambuco' }, { sigla: 'PI', nome: 'PiauÃƒÆ’Ã‚Â­' }, { sigla: 'RJ', nome: 'Rio de Janeiro' },
+    { sigla: 'PE', nome: 'Pernambuco' }, { sigla: 'PI', nome: 'PiauÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­' }, { sigla: 'RJ', nome: 'Rio de Janeiro' },
 
     { sigla: 'RN', nome: 'Rio Grande do Norte' }, { sigla: 'RS', nome: 'Rio Grande do Sul' },
 
-    { sigla: 'RO', nome: 'RondÃƒÆ’Ã‚Â´nia' }, { sigla: 'RR', nome: 'Roraima' }, { sigla: 'SC', nome: 'Santa Catarina' },
+    { sigla: 'RO', nome: 'RondÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â´nia' }, { sigla: 'RR', nome: 'Roraima' }, { sigla: 'SC', nome: 'Santa Catarina' },
 
-    { sigla: 'SP', nome: 'SÃƒÆ’Ã‚Â£o Paulo' }, { sigla: 'SE', nome: 'Sergipe' }, { sigla: 'TO', nome: 'Tocantins' }
+    { sigla: 'SP', nome: 'SÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o Paulo' }, { sigla: 'SE', nome: 'Sergipe' }, { sigla: 'TO', nome: 'Tocantins' }
 
   ];
 
@@ -498,7 +498,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Erro ao carregar endereÃƒÆ’Ã‚Â§os:', error);
+      console.error('Erro ao carregar endereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§os:', error);
 
     }
 
@@ -534,7 +534,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Erro ao carregar cartÃƒÆ’Ã‚Âµes:', error);
+      console.error('Erro ao carregar cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes:', error);
 
     }
 
@@ -623,7 +623,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!this.enderecoSelecionado) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereÃƒÆ’Ã‚Â§o'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o'});
 
       return;
 
@@ -631,7 +631,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.cartoesSelecionados.length === 0) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione um cartÃƒÆ’Ã‚Â£o'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione um cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o'});
 
       return;
 
@@ -641,7 +641,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.valoresInvalidos || this.cartoesSelecionados.some(c => c.valorErro)) {
 
-      this.messageService.add({ severity: 'error', summary: 'Pagamento invÃƒÆ’Ã‚Â¡lido', detail: 'A soma dos cartÃƒÆ’Ã‚Âµes deve ser igual ao total do pedido.' });
+      this.messageService.add({ severity: 'error', summary: 'Pagamento invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lido', detail: 'A soma dos cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes deve ser igual ao total do pedido.' });
 
       return;
 
@@ -649,7 +649,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.cartoesSelecionados.some(c => Number(c.valor) < 10)) {
 
-      this.messageService.add({ severity: 'error', summary: 'Pagamento invÃƒÆ’Ã‚Â¡lido', detail: 'Cada cartÃƒÆ’Ã‚Â£o deve ter pelo menos R$ 10,00.' });
+      this.messageService.add({ severity: 'error', summary: 'Pagamento invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lido', detail: 'Cada cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o deve ter pelo menos R$ 10,00.' });
 
       return;
 
@@ -673,7 +673,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!this.codigoCupom.trim()) {
 
-      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Digite um cÃƒÆ’Ã‚Â³digo de cupom'});
+      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Digite um cÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³digo de cupom'});
 
       this.carregandoAplicarCupom = false;
 
@@ -685,7 +685,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!user) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'FaÃƒÆ’Ã‚Â§a login para usar cupons'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'FaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§a login para usar cupons'});
 
       this.carregandoAplicarCupom = false;
 
@@ -697,7 +697,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (cupomJaAplicado) {
 
-      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Este cupom jÃƒÆ’Ã‚Â¡ foi aplicado'});
+      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Este cupom jÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ foi aplicado'});
 
       this.codigoCupom = '';
 
@@ -737,7 +737,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (!cupom) {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Cupom invÃƒÆ’Ã‚Â¡lido ou jÃƒÆ’Ã‚Â¡ utilizado'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Cupom invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lido ou jÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ utilizado'});
 
         this.codigoCupom = '';
 
@@ -821,7 +821,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (!user) {
 
-        console.warn('UsuÃƒÆ’Ã‚Â¡rio nÃƒÆ’Ã‚Â£o autenticado para marcar cupom como usado');
+        console.warn('UsuÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡rio nÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o autenticado para marcar cupom como usado');
 
         return;
 
@@ -935,9 +935,9 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (response.ok) {
 
-        this.messageService.add({severity:'success', summary:'Sucesso', detail:'EndereÃƒÆ’Ã‚Â§o adicionado!'});
+        this.messageService.add({severity:'success', summary:'Sucesso', detail:'EndereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o adicionado!'});
 
-        this.authService.adicionarNotificacao('EndereÃƒÆ’Ã‚Â§o', 'Novo endereÃƒÆ’Ã‚Â§o adicionado com sucesso', 'success');
+        this.authService.adicionarNotificacao('EndereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o', 'Novo endereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o adicionado com sucesso', 'success');
 
         this.fecharModalEndereco();
 
@@ -949,7 +949,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       } else {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar endereÃƒÆ’Ã‚Â§o'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar endereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o'});
 
       }
 
@@ -993,7 +993,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Erro ao atualizar usuÃƒÆ’Ã‚Â¡rio:', error);
+      console.error('Erro ao atualizar usuÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡rio:', error);
 
     }
 
@@ -1059,9 +1059,9 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (response.ok) {
 
-        this.messageService.add({severity:'success', summary:'Sucesso', detail:'CartÃƒÆ’Ã‚Â£o adicionado!'});
+        this.messageService.add({severity:'success', summary:'Sucesso', detail:'CartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o adicionado!'});
 
-        this.authService.adicionarNotificacao('CartÃƒÆ’Ã‚Â£o', 'Novo cartÃƒÆ’Ã‚Â£o adicionado com sucesso', 'success');
+        this.authService.adicionarNotificacao('CartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o', 'Novo cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o adicionado com sucesso', 'success');
 
         const numeroNovo = String(this.novoCartao.numero || '').replace(/\D/g, '');
 
@@ -1079,7 +1079,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       } else {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar cartÃƒÆ’Ã‚Â£o'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o'});
 
       }
 
@@ -1190,7 +1190,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!this.enderecoSelecionado) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereÃƒÆ’Ã‚Â§o de entrega'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o de entrega'});
 
       this.carregandoFinalizar = false;
       this.carrinhoService.retomarPolling();
@@ -1201,7 +1201,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.cartoesSelecionados.length === 0) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione pelo menos um cartÃƒÆ’Ã‚Â£o'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione pelo menos um cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o'});
 
       this.carregandoFinalizar = false;
       this.carrinhoService.retomarPolling();
@@ -1220,7 +1220,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
           summary: 'Produto Inativo',
 
-          detail: `"${item.produto.titulo}" estÃƒÆ’Ã‚Â¡ inativo. Remova-o do carrinho para continuar.`
+          detail: `"${item.produto.titulo}" estÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ inativo. Remova-o do carrinho para continuar.`
 
         });
 
@@ -1239,7 +1239,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
           summary: 'Produto Esgotado',
 
-          detail: `"${item.produto.titulo}" estÃƒÆ’Ã‚Â¡ esgotado. Remova-o do carrinho para continuar.`
+          detail: `"${item.produto.titulo}" estÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ esgotado. Remova-o do carrinho para continuar.`
 
         });
 
@@ -1258,7 +1258,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
           summary: 'Estoque Insuficiente',
 
-          detail: `Quantidade solicitada de "${item.produto.titulo}" (${item.quantidade}) excede o estoque disponÃƒÆ’Ã‚Â­vel (${item.produto.estoque}).`
+          detail: `Quantidade solicitada de "${item.produto.titulo}" (${item.quantidade}) excede o estoque disponÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­vel (${item.produto.estoque}).`
 
         });
 
@@ -1275,7 +1275,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (cartaoInvalido) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Cada cartÃƒÆ’Ã‚Â£o deve ter no mÃƒÆ’Ã‚Â­nimo R$ 10,00'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Cada cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o deve ter no mÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­nimo R$ 10,00'});
 
       this.carregandoFinalizar = false;
       this.carrinhoService.retomarPolling();
@@ -1292,11 +1292,11 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (totalCartoes < this.total) {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartÃƒÆ’Ã‚Âµes insuficiente. Faltam R$ ' + diferenca.toFixed(2) + ' para completar o pagamento'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes insuficiente. Faltam R$ ' + diferenca.toFixed(2) + ' para completar o pagamento'});
 
       } else {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartÃƒÆ’Ã‚Âµes excede o total da compra. Excedente de R$ ' + diferenca.toFixed(2)});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµes excede o total da compra. Excedente de R$ ' + diferenca.toFixed(2)});
 
       }
 
@@ -1423,14 +1423,10 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       this.authService.adicionarNotificacao('Pedido', 'Pedido realizado com sucesso!', 'success');
 
-      this.authService.adicionarNotificacao('Pedido', 'Seu pedido de numero ' + pedidoCriado.id + ' estÃƒÆ’Ã‚Â¡ em processamento!', 'success');
+      this.authService.adicionarNotificacao('Pedido', 'Seu pedido de numero ' + pedidoCriado.id + ' estÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ em processamento!', 'success');
 
       this.displayConfirmacao = false;
-      try {
-        await this.carrinhoService.sincronizarAposCompra();
-      } catch {
-        this.carrinhoService.atualizarContador();
-      }
+      // PÃ³s-compra nÃ£o sincroniza carrinho
       if (!this.destruido && this.authService.getUser()?.id === clienteCompra) {
         const navegou = await this.router.navigate(['/pedidos']);
         if (navegou && this.authService.getUser()?.id === clienteCompra) {

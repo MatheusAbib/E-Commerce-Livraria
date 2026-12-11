@@ -652,7 +652,7 @@ fieldset legend {
 @media (max-width: 992px) {
   .admin-main {
     width: 100%;
-    margin-left: 0;
+    margin-left: 4.25rem;
     padding: 1.25rem;
   }
 
@@ -672,7 +672,8 @@ fieldset legend {
 @media (max-width: 768px) {
   .admin-main {
     width: 100%;
-    margin-top: 3rem;
+    margin-top: 3.5rem;
+    margin-left: 0;
     padding: 1rem;
   }
 
@@ -681,12 +682,7 @@ fieldset legend {
   }
 
   .page-title {
-    flex-wrap: wrap;
-    font-size: 1.2rem;
-  }
-
-  .page-title i {
-    font-size: 1.1rem;
+   display: none;
   }
 
   .page-description {
@@ -813,10 +809,6 @@ fieldset legend {
     padding: 0.75rem;
   }
 
-  .page-title {
-    display: none;
-  }
-
   .page-description {
     display: none;
   }
@@ -874,9 +866,6 @@ fieldset legend {
     padding: 0.5rem;
   }
 
-  .page-title {
-    font-size: 1rem;
-  }
 
   .filtros-container {
     padding: 0.75rem;

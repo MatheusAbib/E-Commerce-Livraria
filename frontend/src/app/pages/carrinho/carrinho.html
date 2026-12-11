@@ -45,11 +45,11 @@
 
         <i class="pi pi-shopping-cart"></i>
 
-        <h3>Seu carrinho está vazio</h3>
+        <h3>Seu carrinho estÃ¡ vazio</h3>
 
         <p>Adicione produtos para continuar com sua compra</p>
 
-        <button appBotao class="acao-carrinho-explorar" variante="primario" icone="pi pi-shopping-bag" (click)="voltar()">Voltar às Compras</button>
+        <button appBotao class="acao-carrinho-explorar" variante="primario" icone="pi pi-shopping-bag" (click)="voltar()">Voltar Ã s Compras</button>
 
       </div>
 
@@ -63,13 +63,13 @@
 
               <th>Produto</th>
 
-              <th>Preço</th>
+              <th>PreÃ§o</th>
 
               <th>Quantidade</th>
 
               <th>Subtotal</th>
 
-              <th>Ações</th>
+              <th>AÃ§Ãµes</th>
 
             </tr>
 
@@ -215,7 +215,7 @@
 
         <div class="cupom-input">
 
-          <input appCampo aparencia="padrao" [(ngModel)]="codigoCupom" placeholder="Digite seu cupom" class="auth-input" aria-label="Código do cupom">
+          <input appCampo aparencia="padrao" [(ngModel)]="codigoCupom" placeholder="Digite seu cupom" class="auth-input" aria-label="CÃ³digo do cupom">
 
           <button appBotao class="acao-carrinho-cupom" variante="secundario" icone="pi pi-ticket" textoCarregando="Aplicando..." (click)="aplicarCupom()" [desabilitado]="carregandoAplicarCupom" [carregando]="carregandoAplicarCupom">Aplicar</button>
 
@@ -239,7 +239,7 @@
 
         <div class="endereco-header">
 
-          <label for="carrinho-endereco"><i class="pi pi-map-marker"></i> Endereço de Entrega</label>
+          <label for="carrinho-endereco"><i class="pi pi-map-marker"></i> EndereÃ§o de Entrega</label>
 
           <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-plus" (click)="abrirModalEndereco()">Novo</button>
 
@@ -247,9 +247,9 @@
 
         <app-campo-selecao
           campoId="carrinho-endereco"
-          rotulo="Endereço de entrega"
+          rotulo="EndereÃ§o de entrega"
           aparencia="padrao"
-          placeholder="-- Selecione um endereço --"
+          placeholder="-- Selecione um endereÃ§o --"
           [opcoes]="opcoesEnderecosCheckout"
           [valorVazio]="null"
           [(ngModel)]="enderecoSelecionado"
@@ -268,7 +268,7 @@
 
             <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-plus" (click)="abrirModalCartao()">Novo</button>
 
-            <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-credit-card" (click)="toggleSelectCartao()" *ngIf="cartoes.length > 0">Meus Cartões</button>
+            <button appBotao class="acao-carrinho-link" variante="link" icone="pi pi-credit-card" (click)="toggleSelectCartao()" *ngIf="cartoes.length > 0">Meus CartÃµes</button>
 
           </div>
 
@@ -278,16 +278,16 @@
 
           <app-campo-selecao
           campoId="carrinho-cartao"
-          rotulo="Escolher cartão para pagamento"
+          rotulo="Escolher cartÃ£o para pagamento"
           aparencia="padrao"
-          placeholder="Selecione um cartão"
+          placeholder="Selecione um cartÃ£o"
           [opcoes]="opcoesCartoesCheckout"
           [valorVazio]="null"
           [(ngModel)]="cartaoParaAdicionar"
           (ngModelChange)="adicionarCartaoSelecionado()">
         </app-campo-selecao>
 
-          <button appBotaoIcone class="acao-carrinho-selecao" icone="pi pi-times" rotulo="Fechar seleção de cartões" (click)="toggleSelectCartao()"></button>
+          <button appBotaoIcone class="acao-carrinho-selecao" icone="pi pi-times" rotulo="Fechar seleÃ§Ã£o de cartÃµes" (click)="toggleSelectCartao()"></button>
 
         </div>
 
@@ -295,9 +295,9 @@
 
           <i class="pi pi-credit-card"></i>
 
-          <span>Nenhum cartão selecionado</span>
+          <span>Nenhum cartÃ£o selecionado</span>
 
-          <small>Adicione um cartão para definir o pagamento.</small>
+          <small>Adicione um cartÃ£o para definir o pagamento.</small>
 
         </div>
 
@@ -307,14 +307,14 @@
 
             <i class="pi pi-credit-card"></i>
 
-            <span>{{ cartao.bandeira }} •••• {{ cartao.ultimosDigitos }}</span>
+            <span>{{ cartao.bandeira }} â€¢â€¢â€¢â€¢ {{ (cartao.numero || '') | slice:-4 }}</span>
 
           </div>
 
           <div class="cartao-valor-container">
   <app-campo-monetario
     aparencia="compacto"
-    rotulo="Valor do pagamento neste cartão"
+    rotulo="Valor do pagamento neste cartÃ£o"
     [exibirSimbolo]="true"
     [maximo]="9999999999.99"
     [ngModel]="cartao.valor"
@@ -324,13 +324,13 @@
   </app-campo-monetario>
 </div>
 
-          <button appBotaoIcone class="acao-carrinho-remover" variante="perigo" icone="pi pi-trash" rotulo="Remover cartão" (click)="removerCartaoPagamento(i)"></button>
+          <button appBotaoIcone class="acao-carrinho-remover" variante="perigo" icone="pi pi-trash" rotulo="Remover cartÃ£o" (click)="removerCartaoPagamento(i)"></button>
 
         </div>
 
         <div *ngIf="cartoesSelecionados.length > 0" class="pagamento-totalizacao" [class.pagamento-totalizacao-erro]="valoresInvalidos">
 
-          <span>Distribuído: <strong>R$ {{ totalCartoes | number:'1.2-2' }}</strong></span>
+          <span>DistribuÃ­do: <strong>R$ {{ totalCartoes | number:'1.2-2' }}</strong></span>
 
           <span>Pedido: <strong>R$ {{ total | number:'1.2-2' }}</strong></span>
 
@@ -340,11 +340,11 @@
 
           <i class="pi pi-exclamation-triangle"></i>
 
-          <span>A soma dos cartões deve ser exatamente R$ {{ total | number:'1.2-2' }}.</span>
+          <span>A soma dos cartÃµes deve ser exatamente R$ {{ total | number:'1.2-2' }}.</span>
 
         </div>
 
-        <p *ngIf="cartoesSelecionados.length > 1" class="pagamento-ajuda">Você pode editar os valores. Cada cartão deve receber pelo menos R$ 10,00.</p>
+        <p *ngIf="cartoesSelecionados.length > 1" class="pagamento-ajuda">VocÃª pode editar os valores. Cada cartÃ£o deve receber pelo menos R$ 10,00.</p>
 
       </div>
 
@@ -360,7 +360,7 @@
   [visivel]="displayConfirmarLimpeza"
   titulo="Limpar carrinho"
   mensagem="Tem certeza que deseja limpar o carrinho?"
-  subtitulo="Esta ação não pode ser desfeita."
+  subtitulo="Esta aÃ§Ã£o nÃ£o pode ser desfeita."
   icone="pi pi-trash"
   variante="perigo"
   largura="400px"
@@ -478,21 +478,21 @@
 
           <div class="confirmacao-detalhe">
 
-            <span class="confirmacao-detalhe-label"><i class="pi pi-map-marker"></i> ENDEREÇO DE ENTREGA</span>
+            <span class="confirmacao-detalhe-label"><i class="pi pi-map-marker"></i> ENDEREÃ‡O DE ENTREGA</span>
 
-            <strong>{{ enderecoSelecionado?.nomeEndereco || 'Endereço selecionado' }}</strong>
+            <strong>{{ enderecoSelecionado?.nomeEndereco || 'EndereÃ§o selecionado' }}</strong>
 
-            <p>{{ enderecoSelecionado?.rua }}, {{ enderecoSelecionado?.numero }}<span *ngIf="enderecoSelecionado?.complemento"> — {{ enderecoSelecionado?.complemento }}</span><br>{{ enderecoSelecionado?.bairro }}<br>{{ enderecoSelecionado?.cidade }}/{{ enderecoSelecionado?.estado }} — {{ enderecoSelecionado?.cep }}</p>
+            <p>{{ enderecoSelecionado?.rua }}, {{ enderecoSelecionado?.numero }}<span *ngIf="enderecoSelecionado?.complemento"> â€” {{ enderecoSelecionado?.complemento }}</span><br>{{ enderecoSelecionado?.bairro }}<br>{{ enderecoSelecionado?.cidade }}/{{ enderecoSelecionado?.estado }} â€” {{ enderecoSelecionado?.cep }}</p>
 
           </div>
 
           <div class="confirmacao-detalhe">
 
-            <span class="confirmacao-detalhe-label"><i class="pi pi-credit-card"></i> CARTÕES SELECIONADOS</span>
+            <span class="confirmacao-detalhe-label"><i class="pi pi-credit-card"></i> CARTÃ•ES SELECIONADOS</span>
 
             <div *ngFor="let cartao of cartoesSelecionados" class="confirmacao-cartao-linha">
 
-              <span>{{ cartao.bandeira }} •••• {{ cartao.ultimosDigitos }}</span>
+              <span>{{ cartao.bandeira }} â€¢â€¢â€¢â€¢ {{ (cartao.numero || '') | slice:-4 }}</span>
 
               <strong>R$ {{ cartao.valor | number:'1.2-2' }}</strong>
 
@@ -525,13 +525,13 @@
   [visivel]="displayEnderecoModal"
   largura="620px"
   alturaMaxima="92dvh"
-  rotulo="Novo endereço"
+  rotulo="Novo endereÃ§o"
   [bloqueado]="carregandoSalvarEndereco"
   (fechar)="fecharModalEndereco()">
 
   <app-modal-cabecalho
-    titulo="Novo endereço"
-    subtitulo="Informe onde você deseja receber seu pedido."
+    titulo="Novo endereÃ§o"
+    subtitulo="Informe onde vocÃª deseja receber seu pedido."
     icone="pi pi-map-marker"
     [desabilitarFechar]="carregandoSalvarEndereco"
     (fechar)="fecharModalEndereco()">
@@ -541,7 +541,7 @@
     <div class="checkout-conteudo">
       <div class="checkout-field">
 
-        <label for="endereco-nome">Identificação do endereço</label>
+        <label for="endereco-nome">IdentificaÃ§Ã£o do endereÃ§o</label>
 
         <input appCampo aparencia="autenticacao" id="endereco-nome" [(ngModel)]="novoEndereco.nomeEndereco" placeholder="Ex.: Minha casa" class="auth-input">
 
@@ -551,9 +551,9 @@
 
         <div class="checkout-field checkout-span-2"><label for="endereco-rua">Rua <span>*</span></label><input appCampo aparencia="autenticacao" id="endereco-rua" [(ngModel)]="novoEndereco.rua" placeholder="Nome da rua" class="auth-input"></div>
 
-        <div class="checkout-field"><label for="endereco-numero">Número <span>*</span></label><input appCampo aparencia="autenticacao" id="endereco-numero" [(ngModel)]="novoEndereco.numero" placeholder="Número" class="auth-input"></div>
+        <div class="checkout-field"><label for="endereco-numero">NÃºmero <span>*</span></label><input appCampo aparencia="autenticacao" id="endereco-numero" [(ngModel)]="novoEndereco.numero" placeholder="NÃºmero" class="auth-input"></div>
 
-        <div class="checkout-field"><label for="endereco-complemento">Complemento</label><input appCampo aparencia="autenticacao" id="endereco-complemento" [(ngModel)]="novoEndereco.complemento" placeholder="Apto., bloco, referência" class="auth-input"></div>
+        <div class="checkout-field"><label for="endereco-complemento">Complemento</label><input appCampo aparencia="autenticacao" id="endereco-complemento" [(ngModel)]="novoEndereco.complemento" placeholder="Apto., bloco, referÃªncia" class="auth-input"></div>
 
         <div class="checkout-field"><label for="endereco-bairro">Bairro <span>*</span></label><input appCampo aparencia="autenticacao" id="endereco-bairro" [(ngModel)]="novoEndereco.bairro" placeholder="Seu bairro" class="auth-input"></div>
 
@@ -582,13 +582,13 @@
 
   <app-modal-rodape separador>
     <div class="checkout-rodape">
-      <span>Os campos com * são obrigatórios.</span>
+      <span>Os campos com * sÃ£o obrigatÃ³rios.</span>
 
       <div appGrupoAcoes class="checkout-modal-actions" alinhamento="fim" espacamento="10px">
 
         <button appBotao class="acao-checkout" variante="secundario" (click)="fecharModalEndereco()">Cancelar</button>
 
-        <button appBotao class="acao-checkout" variante="primario" icone="pi pi-check" textoCarregando="Salvando..." (click)="salvarNovoEndereco()" [desabilitado]="carregandoSalvarEndereco" [carregando]="carregandoSalvarEndereco">Salvar endereço</button>
+        <button appBotao class="acao-checkout" variante="primario" icone="pi pi-check" textoCarregando="Salvando..." (click)="salvarNovoEndereco()" [desabilitado]="carregandoSalvarEndereco" [carregando]="carregandoSalvarEndereco">Salvar endereÃ§o</button>
 
       </div>
     </div>
@@ -599,13 +599,13 @@
   [visivel]="displayCartaoModal"
   largura="620px"
   alturaMaxima="92dvh"
-  rotulo="Novo cartão"
+  rotulo="Novo cartÃ£o"
   [bloqueado]="carregandoSalvarCartao"
   (fechar)="fecharModalCartao()">
 
   <app-modal-cabecalho
-    titulo="Novo cartão"
-    subtitulo="Cadastre um cartão para utilizar neste pedido."
+    titulo="Novo cartÃ£o"
+    subtitulo="Cadastre um cartÃ£o para utilizar neste pedido."
     icone="pi pi-credit-card"
     [desabilitarFechar]="carregandoSalvarCartao"
     (fechar)="fecharModalCartao()">
@@ -613,9 +613,9 @@
 
   <app-modal-corpo rolagemInterna>
     <div class="checkout-conteudo">
-      <div class="checkout-field"><label for="cartao-numero">Número do cartão <span>*</span></label><input appCampo aparencia="autenticacao" appMascara="cartao" id="cartao-numero" [(ngModel)]="novoCartao.numero" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" autocomplete="cc-number" class="auth-input"></div>
+      <div class="checkout-field"><label for="cartao-numero">NÃºmero do cartÃ£o <span>*</span></label><input appCampo aparencia="autenticacao" appMascara="cartao" id="cartao-numero" [(ngModel)]="novoCartao.numero" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" autocomplete="cc-number" class="auth-input"></div>
 
-      <div class="checkout-field"><label for="cartao-titular">Nome impresso no cartão <span>*</span></label><input appCampo aparencia="autenticacao" id="cartao-titular" [(ngModel)]="novoCartao.nomeTitular" placeholder="Nome completo" autocomplete="cc-name" class="auth-input"></div>
+      <div class="checkout-field"><label for="cartao-titular">Nome impresso no cartÃ£o <span>*</span></label><input appCampo aparencia="autenticacao" id="cartao-titular" [(ngModel)]="novoCartao.nomeTitular" placeholder="Nome completo" autocomplete="cc-name" class="auth-input"></div>
 
       <div appGrupoFormulario class="checkout-form-grid" [colunas]="2" espacamento="16px">
 
@@ -632,23 +632,23 @@
 
         <div class="checkout-field"><label for="cartao-validade">Validade <span>*</span></label><input appCampo aparencia="autenticacao" id="cartao-validade" [(ngModel)]="novoCartao.dataValidade" type="month" autocomplete="cc-exp" class="auth-input"></div>
 
-        <div class="checkout-field"><label for="cartao-cvv">Código de segurança <span>*</span></label><input appCampo aparencia="autenticacao" appMascara="cvv" id="cartao-cvv" [(ngModel)]="novoCartao.cvv" placeholder="CVV" maxlength="4" inputmode="numeric" autocomplete="cc-csc" class="auth-input"></div>
+        <div class="checkout-field"><label for="cartao-cvv">CÃ³digo de seguranÃ§a <span>*</span></label><input appCampo aparencia="autenticacao" appMascara="cvv" id="cartao-cvv" [(ngModel)]="novoCartao.cvv" placeholder="CVV" maxlength="4" inputmode="numeric" autocomplete="cc-csc" class="auth-input"></div>
 
       </div>
 
-      <label class="checkout-checkbox"><input type="checkbox" [(ngModel)]="novoCartao.preferencial" class="controle-selecao-compartilhado"><span>Definir como cartão preferencial</span></label>
+      <label class="checkout-checkbox"><input type="checkbox" [(ngModel)]="novoCartao.preferencial" class="controle-selecao-compartilhado"><span>Definir como cartÃ£o preferencial</span></label>
     </div>
   </app-modal-corpo>
 
   <app-modal-rodape separador>
     <div class="checkout-rodape">
-      <span>Os campos com * são obrigatórios.</span>
+      <span>Os campos com * sÃ£o obrigatÃ³rios.</span>
 
       <div appGrupoAcoes class="checkout-modal-actions" alinhamento="fim" espacamento="10px">
 
         <button appBotao class="acao-checkout" variante="secundario" (click)="fecharModalCartao()">Cancelar</button>
 
-        <button appBotao class="acao-checkout" variante="primario" icone="pi pi-check" textoCarregando="Salvando..." (click)="salvarNovoCartao()" [desabilitado]="carregandoSalvarCartao" [carregando]="carregandoSalvarCartao">Salvar cartão</button>
+        <button appBotao class="acao-checkout" variante="primario" icone="pi pi-check" textoCarregando="Salvando..." (click)="salvarNovoCartao()" [desabilitado]="carregandoSalvarCartao" [carregando]="carregandoSalvarCartao">Salvar cartÃ£o</button>
 
       </div>
     </div>
