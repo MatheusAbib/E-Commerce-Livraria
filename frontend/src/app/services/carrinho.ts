@@ -89,6 +89,16 @@ export class CarrinhoService implements OnDestroy {
 
   private canal: BroadcastChannel | null = null;
 
+  private pollingPausado = false;
+
+  pausarPolling(): void {
+    this.pollingPausado = true;
+  }
+
+  retomarPolling(): void {
+    this.pollingPausado = false;
+  }
+
   private readonly sincronizarAoFocar = (): void => {
     this.atualizarContador();
   };
@@ -169,6 +179,7 @@ export class CarrinhoService implements OnDestroy {
     }
 
     this.intervaloSincronizacao = setInterval(() => {
+      if (this.pollingPausado) return;
       if (
         typeof document !== 'undefined' &&
         document.visibilityState === 'hidden'
@@ -246,7 +257,7 @@ export class CarrinhoService implements OnDestroy {
   private validarSessao(sessao: SessaoCarrinho): void {
     if (!this.sessaoValida(sessao)) {
       throw new Error(
-        'A sessÃ£o do usuÃ¡rio foi alterada.'
+        'A sessÃƒÆ’Ã‚Â£o do usuÃƒÆ’Ã‚Â¡rio foi alterada.'
       );
     }
   }
@@ -264,7 +275,7 @@ export class CarrinhoService implements OnDestroy {
 
     if (!sessao) {
       return Promise.reject(
-        new Error('FaÃ§a login para acessar o carrinho.')
+        new Error('FaÃƒÆ’Ã‚Â§a login para acessar o carrinho.')
       );
     }
 
@@ -489,7 +500,7 @@ export class CarrinhoService implements OnDestroy {
       carrinho.revisao === null
     ) {
       throw new Error(
-        'O carrinho nÃ£o estÃ¡ mais disponÃ­vel.'
+        'O carrinho nÃƒÆ’Ã‚Â£o estÃƒÆ’Ã‚Â¡ mais disponÃƒÆ’Ã‚Â­vel.'
       );
     }
 
@@ -516,7 +527,7 @@ export class CarrinhoService implements OnDestroy {
       !Number.isSafeInteger(livroId) ||
       livroId <= 0
     ) {
-      throw new Error('Livro invÃ¡lido.');
+      throw new Error('Livro invÃƒÆ’Ã‚Â¡lido.');
     }
   }
 
@@ -683,7 +694,7 @@ export class CarrinhoService implements OnDestroy {
     const sessao = this.obterSessao();
 
     if (!sessao) {
-      throw new Error('Usuário não autenticado.');
+      throw new Error('UsuÃƒÂ¡rio nÃƒÂ£o autenticado.');
     }
 
     this.carregandoSubject.next(true);
@@ -724,15 +735,15 @@ export class CarrinhoService implements OnDestroy {
     }
 
     if (erro?.status === 0) {
-      return 'NÃ£o foi possÃ­vel conectar ao servidor.';
+      return 'NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel conectar ao servidor.';
     }
 
     if (erro?.status === 401) {
-      return 'Sua sessÃ£o expirou. FaÃ§a login novamente.';
+      return 'Sua sessÃƒÆ’Ã‚Â£o expirou. FaÃƒÆ’Ã‚Â§a login novamente.';
     }
 
     if (erro?.status === 403) {
-      return 'VocÃª nÃ£o tem permissÃ£o para realizar esta operaÃ§Ã£o.';
+      return 'VocÃƒÆ’Ã‚Âª nÃƒÆ’Ã‚Â£o tem permissÃƒÆ’Ã‚Â£o para realizar esta operaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.';
     }
 
     if (erro?.status === 409) {
@@ -743,7 +754,7 @@ export class CarrinhoService implements OnDestroy {
       return erro.message;
     }
 
-    return 'NÃ£o foi possÃ­vel realizar a operaÃ§Ã£o no carrinho.';
+    return 'NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel realizar a operaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no carrinho.';
   }
 
   ngOnDestroy(): void {

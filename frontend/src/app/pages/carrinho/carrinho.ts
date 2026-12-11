@@ -78,7 +78,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
   get opcoesCartoesCheckout() {
     return this.cartoesNaoSelecionados.map(cartao => ({
-      rotulo: `${cartao.bandeira} •••• ${cartao.numero.slice(-4)}`,
+      rotulo: `${cartao.bandeira} ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ ${cartao.numero.slice(-4)}`,
       valor: cartao
     }));
   }
@@ -149,25 +149,25 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
   estadosBrasil = [
 
-    { sigla: 'AC', nome: 'Acre' }, { sigla: 'AL', nome: 'Alagoas' }, { sigla: 'AP', nome: 'Amapá' },
+    { sigla: 'AC', nome: 'Acre' }, { sigla: 'AL', nome: 'Alagoas' }, { sigla: 'AP', nome: 'AmapÃƒÆ’Ã‚Â¡' },
 
-    { sigla: 'AM', nome: 'Amazonas' }, { sigla: 'BA', nome: 'Bahia' }, { sigla: 'CE', nome: 'Ceará' },
+    { sigla: 'AM', nome: 'Amazonas' }, { sigla: 'BA', nome: 'Bahia' }, { sigla: 'CE', nome: 'CearÃƒÆ’Ã‚Â¡' },
 
-    { sigla: 'DF', nome: 'Distrito Federal' }, { sigla: 'ES', nome: 'Espírito Santo' },
+    { sigla: 'DF', nome: 'Distrito Federal' }, { sigla: 'ES', nome: 'EspÃƒÆ’Ã‚Â­rito Santo' },
 
-    { sigla: 'GO', nome: 'Goiás' }, { sigla: 'MA', nome: 'Maranhão' }, { sigla: 'MT', nome: 'Mato Grosso' },
+    { sigla: 'GO', nome: 'GoiÃƒÆ’Ã‚Â¡s' }, { sigla: 'MA', nome: 'MaranhÃƒÆ’Ã‚Â£o' }, { sigla: 'MT', nome: 'Mato Grosso' },
 
     { sigla: 'MS', nome: 'Mato Grosso do Sul' }, { sigla: 'MG', nome: 'Minas Gerais' },
 
-    { sigla: 'PA', nome: 'Pará' }, { sigla: 'PB', nome: 'Paraíba' }, { sigla: 'PR', nome: 'Paraná' },
+    { sigla: 'PA', nome: 'ParÃƒÆ’Ã‚Â¡' }, { sigla: 'PB', nome: 'ParaÃƒÆ’Ã‚Â­ba' }, { sigla: 'PR', nome: 'ParanÃƒÆ’Ã‚Â¡' },
 
-    { sigla: 'PE', nome: 'Pernambuco' }, { sigla: 'PI', nome: 'Piauí' }, { sigla: 'RJ', nome: 'Rio de Janeiro' },
+    { sigla: 'PE', nome: 'Pernambuco' }, { sigla: 'PI', nome: 'PiauÃƒÆ’Ã‚Â­' }, { sigla: 'RJ', nome: 'Rio de Janeiro' },
 
     { sigla: 'RN', nome: 'Rio Grande do Norte' }, { sigla: 'RS', nome: 'Rio Grande do Sul' },
 
-    { sigla: 'RO', nome: 'Rondônia' }, { sigla: 'RR', nome: 'Roraima' }, { sigla: 'SC', nome: 'Santa Catarina' },
+    { sigla: 'RO', nome: 'RondÃƒÆ’Ã‚Â´nia' }, { sigla: 'RR', nome: 'Roraima' }, { sigla: 'SC', nome: 'Santa Catarina' },
 
-    { sigla: 'SP', nome: 'São Paulo' }, { sigla: 'SE', nome: 'Sergipe' }, { sigla: 'TO', nome: 'Tocantins' }
+    { sigla: 'SP', nome: 'SÃƒÆ’Ã‚Â£o Paulo' }, { sigla: 'SE', nome: 'Sergipe' }, { sigla: 'TO', nome: 'Tocantins' }
 
   ];
 
@@ -498,7 +498,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Erro ao carregar endereços:', error);
+      console.error('Erro ao carregar endereÃƒÆ’Ã‚Â§os:', error);
 
     }
 
@@ -534,7 +534,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Erro ao carregar cartões:', error);
+      console.error('Erro ao carregar cartÃƒÆ’Ã‚Âµes:', error);
 
     }
 
@@ -623,7 +623,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!this.enderecoSelecionado) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereço'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereÃƒÆ’Ã‚Â§o'});
 
       return;
 
@@ -631,7 +631,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.cartoesSelecionados.length === 0) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione um cartão'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione um cartÃƒÆ’Ã‚Â£o'});
 
       return;
 
@@ -641,7 +641,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.valoresInvalidos || this.cartoesSelecionados.some(c => c.valorErro)) {
 
-      this.messageService.add({ severity: 'error', summary: 'Pagamento inválido', detail: 'A soma dos cartões deve ser igual ao total do pedido.' });
+      this.messageService.add({ severity: 'error', summary: 'Pagamento invÃƒÆ’Ã‚Â¡lido', detail: 'A soma dos cartÃƒÆ’Ã‚Âµes deve ser igual ao total do pedido.' });
 
       return;
 
@@ -649,7 +649,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.cartoesSelecionados.some(c => Number(c.valor) < 10)) {
 
-      this.messageService.add({ severity: 'error', summary: 'Pagamento inválido', detail: 'Cada cartão deve ter pelo menos R$ 10,00.' });
+      this.messageService.add({ severity: 'error', summary: 'Pagamento invÃƒÆ’Ã‚Â¡lido', detail: 'Cada cartÃƒÆ’Ã‚Â£o deve ter pelo menos R$ 10,00.' });
 
       return;
 
@@ -673,7 +673,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!this.codigoCupom.trim()) {
 
-      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Digite um código de cupom'});
+      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Digite um cÃƒÆ’Ã‚Â³digo de cupom'});
 
       this.carregandoAplicarCupom = false;
 
@@ -685,7 +685,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!user) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Faça login para usar cupons'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'FaÃƒÆ’Ã‚Â§a login para usar cupons'});
 
       this.carregandoAplicarCupom = false;
 
@@ -697,7 +697,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (cupomJaAplicado) {
 
-      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Este cupom já foi aplicado'});
+      this.messageService.add({severity:'warn', summary:'Aviso', detail:'Este cupom jÃƒÆ’Ã‚Â¡ foi aplicado'});
 
       this.codigoCupom = '';
 
@@ -737,7 +737,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (!cupom) {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Cupom inválido ou já utilizado'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Cupom invÃƒÆ’Ã‚Â¡lido ou jÃƒÆ’Ã‚Â¡ utilizado'});
 
         this.codigoCupom = '';
 
@@ -821,7 +821,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (!user) {
 
-        console.warn('Usuário não autenticado para marcar cupom como usado');
+        console.warn('UsuÃƒÆ’Ã‚Â¡rio nÃƒÆ’Ã‚Â£o autenticado para marcar cupom como usado');
 
         return;
 
@@ -935,9 +935,9 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (response.ok) {
 
-        this.messageService.add({severity:'success', summary:'Sucesso', detail:'Endereço adicionado!'});
+        this.messageService.add({severity:'success', summary:'Sucesso', detail:'EndereÃƒÆ’Ã‚Â§o adicionado!'});
 
-        this.authService.adicionarNotificacao('Endereço', 'Novo endereço adicionado com sucesso', 'success');
+        this.authService.adicionarNotificacao('EndereÃƒÆ’Ã‚Â§o', 'Novo endereÃƒÆ’Ã‚Â§o adicionado com sucesso', 'success');
 
         this.fecharModalEndereco();
 
@@ -949,7 +949,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       } else {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar endereço'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar endereÃƒÆ’Ã‚Â§o'});
 
       }
 
@@ -993,7 +993,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Erro ao atualizar usuário:', error);
+      console.error('Erro ao atualizar usuÃƒÆ’Ã‚Â¡rio:', error);
 
     }
 
@@ -1059,9 +1059,9 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (response.ok) {
 
-        this.messageService.add({severity:'success', summary:'Sucesso', detail:'Cartão adicionado!'});
+        this.messageService.add({severity:'success', summary:'Sucesso', detail:'CartÃƒÆ’Ã‚Â£o adicionado!'});
 
-        this.authService.adicionarNotificacao('Cartão', 'Novo cartão adicionado com sucesso', 'success');
+        this.authService.adicionarNotificacao('CartÃƒÆ’Ã‚Â£o', 'Novo cartÃƒÆ’Ã‚Â£o adicionado com sucesso', 'success');
 
         const numeroNovo = String(this.novoCartao.numero || '').replace(/\D/g, '');
 
@@ -1079,7 +1079,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       } else {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar cartão'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Erro ao salvar cartÃƒÆ’Ã‚Â£o'});
 
       }
 
@@ -1175,12 +1175,14 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
     const clienteCompra = this.usuario.id;
 
     this.carregandoFinalizar = true;
+    this.carrinhoService.pausarPolling();
 
     if (this.carrinho.length === 0) {
 
       this.messageService.add({severity:'error', summary:'Erro', detail:'Carrinho vazio'});
 
       this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
       return;
 
@@ -1188,9 +1190,10 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (!this.enderecoSelecionado) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereço de entrega'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Selecione um endereÃƒÆ’Ã‚Â§o de entrega'});
 
       this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
       return;
 
@@ -1198,9 +1201,10 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (this.cartoesSelecionados.length === 0) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione pelo menos um cartão'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Adicione pelo menos um cartÃƒÆ’Ã‚Â£o'});
 
       this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
       return;
 
@@ -1216,13 +1220,14 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
           summary: 'Produto Inativo',
 
-          detail: `"${item.produto.titulo}" está inativo. Remova-o do carrinho para continuar.`
+          detail: `"${item.produto.titulo}" estÃƒÆ’Ã‚Â¡ inativo. Remova-o do carrinho para continuar.`
 
         });
 
         this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
-        return;
+      return;
 
       }
 
@@ -1234,13 +1239,14 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
           summary: 'Produto Esgotado',
 
-          detail: `"${item.produto.titulo}" está esgotado. Remova-o do carrinho para continuar.`
+          detail: `"${item.produto.titulo}" estÃƒÆ’Ã‚Â¡ esgotado. Remova-o do carrinho para continuar.`
 
         });
 
         this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
-        return;
+      return;
 
       }
 
@@ -1252,13 +1258,14 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
           summary: 'Estoque Insuficiente',
 
-          detail: `Quantidade solicitada de "${item.produto.titulo}" (${item.quantidade}) excede o estoque disponível (${item.produto.estoque}).`
+          detail: `Quantidade solicitada de "${item.produto.titulo}" (${item.quantidade}) excede o estoque disponÃƒÆ’Ã‚Â­vel (${item.produto.estoque}).`
 
         });
 
         this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
-        return;
+      return;
 
       }
 
@@ -1268,9 +1275,10 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
     if (cartaoInvalido) {
 
-      this.messageService.add({severity:'error', summary:'Erro', detail:'Cada cartão deve ter no mínimo R$ 10,00'});
+      this.messageService.add({severity:'error', summary:'Erro', detail:'Cada cartÃƒÆ’Ã‚Â£o deve ter no mÃƒÆ’Ã‚Â­nimo R$ 10,00'});
 
       this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
       return;
 
@@ -1284,15 +1292,16 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       if (totalCartoes < this.total) {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartões insuficiente. Faltam R$ ' + diferenca.toFixed(2) + ' para completar o pagamento'});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartÃƒÆ’Ã‚Âµes insuficiente. Faltam R$ ' + diferenca.toFixed(2) + ' para completar o pagamento'});
 
       } else {
 
-        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartões excede o total da compra. Excedente de R$ ' + diferenca.toFixed(2)});
+        this.messageService.add({severity:'error', summary:'Erro', detail:'Valor dos cartÃƒÆ’Ã‚Âµes excede o total da compra. Excedente de R$ ' + diferenca.toFixed(2)});
 
       }
 
       this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
       return;
 
@@ -1414,7 +1423,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
 
       this.authService.adicionarNotificacao('Pedido', 'Pedido realizado com sucesso!', 'success');
 
-      this.authService.adicionarNotificacao('Pedido', 'Seu pedido de numero ' + pedidoCriado.id + ' está em processamento!', 'success');
+      this.authService.adicionarNotificacao('Pedido', 'Seu pedido de numero ' + pedidoCriado.id + ' estÃƒÆ’Ã‚Â¡ em processamento!', 'success');
 
       this.displayConfirmacao = false;
       try {
@@ -1460,6 +1469,7 @@ export class CarrinhoComponent implements OnInit, OnDestroy {
       this.loading = false;
 
       this.carregandoFinalizar = false;
+      this.carrinhoService.retomarPolling();
 
       if (!this.destruido) this.cdr.markForCheck();
 
