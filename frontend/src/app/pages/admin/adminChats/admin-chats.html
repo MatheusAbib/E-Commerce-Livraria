@@ -205,9 +205,10 @@
               <input appCampo aparencia="administrativo"
                 type="text"
                 #inputMensagem
+                #mensagemModel="ngModel"
                 [(ngModel)]="novaMensagemChatAdmin"
                 placeholder="Digite sua mensagem..."
-                (keyup.enter)="enviarMensagemChatAdmin(inputMensagem)"
+                (keyup.enter)="enviarMensagemChatAdmin(inputMensagem, mensagemModel)"
                 class="chat-input-admin-page" id="admin-chats-novaMensagemChatAdmin" aria-label="Mensagem do chat">
               <button
                 appBotaoIcone
@@ -217,7 +218,7 @@
                 icone="pi pi-send"
                 rotulo="Enviar mensagem"
                 [desabilitado]="!novaMensagemChatAdmin?.trim()"
-                (click)="enviarMensagemChatAdmin(inputMensagem)">
+                (click)="enviarMensagemChatAdmin(inputMensagem, mensagemModel)">
               </button>
             </div>
           </div>

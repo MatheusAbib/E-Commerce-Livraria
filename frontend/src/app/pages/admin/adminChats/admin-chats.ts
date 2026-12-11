@@ -376,12 +376,13 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
-  async enviarMensagemChatAdmin(inputElement?: HTMLInputElement): Promise<void> {
+  async enviarMensagemChatAdmin(inputElement?: HTMLInputElement, model?: any): Promise<void> {
     if (!this.novaMensagemChatAdmin?.trim() || !this.chatAdminPedido) return;
 
     const textoEnviado = this.novaMensagemChatAdmin;
 
-    // Limpa o campo na hora, independente do backend
+    // Limpa o estado e o controle do Angular primeiro
+    if (model) model.reset('');
     this.novaMensagemChatAdmin = '';
     if (inputElement) inputElement.value = '';
     if (this.podeConsultar()) this.cdr.detectChanges();
