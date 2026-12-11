@@ -246,7 +246,7 @@ export class CarrinhoService implements OnDestroy {
   private validarSessao(sessao: SessaoCarrinho): void {
     if (!this.sessaoValida(sessao)) {
       throw new Error(
-        'A sessão do usuário foi alterada.'
+        'A sessÃ£o do usuÃ¡rio foi alterada.'
       );
     }
   }
@@ -264,7 +264,7 @@ export class CarrinhoService implements OnDestroy {
 
     if (!sessao) {
       return Promise.reject(
-        new Error('Faça login para acessar o carrinho.')
+        new Error('FaÃ§a login para acessar o carrinho.')
       );
     }
 
@@ -489,7 +489,7 @@ export class CarrinhoService implements OnDestroy {
       carrinho.revisao === null
     ) {
       throw new Error(
-        'O carrinho não está mais disponível.'
+        'O carrinho nÃ£o estÃ¡ mais disponÃ­vel.'
       );
     }
 
@@ -516,7 +516,7 @@ export class CarrinhoService implements OnDestroy {
       !Number.isSafeInteger(livroId) ||
       livroId <= 0
     ) {
-      throw new Error('Livro inválido.');
+      throw new Error('Livro invÃ¡lido.');
     }
   }
 
@@ -686,13 +686,21 @@ export class CarrinhoService implements OnDestroy {
       throw new Error('Usuário não autenticado.');
     }
 
-    const carrinho = await this.carregarCarrinho();
+    this.carregandoSubject.next(true);
 
-    if (this.sessaoValida(sessao)) {
-      this.notificarOutrasAbas(sessao.clienteId);
+    try {
+      const carrinho = await this.consultarServidor(sessao);
+
+      if (this.sessaoValida(sessao)) {
+        this.notificarOutrasAbas(sessao.clienteId);
+      }
+
+      return carrinho;
+    } finally {
+      if (this.sessaoValida(sessao)) {
+        this.carregandoSubject.next(false);
+      }
     }
-
-    return carrinho;
   }
 
   notificarCarrinhoAtualizado(): void {
@@ -716,15 +724,15 @@ export class CarrinhoService implements OnDestroy {
     }
 
     if (erro?.status === 0) {
-      return 'Não foi possível conectar ao servidor.';
+      return 'NÃ£o foi possÃ­vel conectar ao servidor.';
     }
 
     if (erro?.status === 401) {
-      return 'Sua sessão expirou. Faça login novamente.';
+      return 'Sua sessÃ£o expirou. FaÃ§a login novamente.';
     }
 
     if (erro?.status === 403) {
-      return 'Você não tem permissão para realizar esta operação.';
+      return 'VocÃª nÃ£o tem permissÃ£o para realizar esta operaÃ§Ã£o.';
     }
 
     if (erro?.status === 409) {
@@ -735,7 +743,7 @@ export class CarrinhoService implements OnDestroy {
       return erro.message;
     }
 
-    return 'Não foi possível realizar a operação no carrinho.';
+    return 'NÃ£o foi possÃ­vel realizar a operaÃ§Ã£o no carrinho.';
   }
 
   ngOnDestroy(): void {
