@@ -279,11 +279,11 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
   getStatusLabel(status: string): string {
     const labels: any = {
       'EM_PROCESSAMENTO': 'Em Processamento',
-      'EM_TRANSITO': 'Em TrÃ¢nsito',
+      'EM_TRANSITO': 'Em TrÃƒÂ¢nsito',
       'ENTREGUE': 'Entregue',
-      'DEVOLUCAO': 'DevoluÃ§Ã£o Solicitada',
-      'AUTORIZADO_DEVOLUCAO': 'DevoluÃ§Ã£o Autorizada',
-      'ENVIADO_DEVOLUCAO': 'DevoluÃ§Ã£o Enviada',
+      'DEVOLUCAO': 'DevoluÃƒÂ§ÃƒÂ£o Solicitada',
+      'AUTORIZADO_DEVOLUCAO': 'DevoluÃƒÂ§ÃƒÂ£o Autorizada',
+      'ENVIADO_DEVOLUCAO': 'DevoluÃƒÂ§ÃƒÂ£o Enviada',
       'DEVOLVIDO': 'Devolvido',
       'CANCELADO': 'Cancelado'
     };
@@ -377,7 +377,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
-  async enviarMensagemChatAdmin(): Promise<void> {
+  async enviarMensagemChatAdmin(inputElement?: HTMLInputElement): Promise<void> {
     if (!this.novaMensagemChatAdmin.trim() || !this.chatAdminPedido) return;
 
     try {
@@ -393,6 +393,7 @@ export class AdminChatsComponent implements OnInit, OnDestroy {
 
       if (response.ok && this.podeConsultar()) {
         this.novaMensagemChatAdmin = '';
+        if (inputElement) inputElement.value = '';
         if (this.podeConsultar()) this.cdr.detectChanges();
         await this.carregarMensagensChatAdmin(this.chatAdminPedido.id);
       } else {
